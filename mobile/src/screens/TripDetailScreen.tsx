@@ -64,11 +64,7 @@ export default function TripDetailScreen({ navigation, route }: any) {
   };
   return (
     <ScrollView contentContainerStyle={s.page}>
-      <ScreenHeading
-        title="A closer look at your ride"
-        eyebrow="GOOD COMPANY AHEAD"
-        back={() => navigation.goBack()}
-      />
+      <ScreenHeading title="Ride details" back={() => navigation.goBack()} />
       <ErrorBox message={error} />
       {loading ? (
         <Loading />
@@ -128,7 +124,7 @@ export default function TripDetailScreen({ navigation, route }: any) {
               </Text>
             </View>
             <View style={{ gap: 12 }}>
-              <Text style={t["caption-3"]}>YOUR FARE, FAIRLY SHARED</Text>
+              <Text style={t["caption-3"]}>FARE BREAKDOWN</Text>
               <View style={[s.row, { justifyContent: "space-between" }]}>
                 <Text style={t["body-6"]}>
                   Full route · {(detail.trip.routeLengthM / 1000).toFixed(1)} km

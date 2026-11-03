@@ -107,14 +107,6 @@ function Menu({
       {wide && <Brand />}
       {wide && (
         <View style={{ gap: 4 }}>
-          <Text
-            style={[
-              t["caption-3"],
-              { paddingHorizontal: 12, marginBottom: 16 },
-            ]}
-          >
-            YOUR EVERYDAY ESCAPE
-          </Text>
           {state.routes.map((r: any, i: number) => (
             <NavItem
               key={r.key}
@@ -138,22 +130,6 @@ function Menu({
         ))}
       {wide && (
         <View style={{ flex: 1, justifyContent: "flex-end", gap: 24 }}>
-          <View
-            style={{
-              backgroundColor: "#E5E9DB",
-              borderRadius: 12,
-              padding: 16,
-              gap: 12,
-            }}
-          >
-            <Icon name="route" color={c.green} size={28} />
-            <Text style={[t["title-3"], { color: c.green }]}>
-              A little company.{"\n"}A better journey.
-            </Text>
-            <Text style={t["caption-5"]}>
-              Good things happen along the way.
-            </Text>
-          </View>
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate("Profile")}
@@ -264,7 +240,7 @@ function Main() {
             paddingRight: 40,
           }}
         >
-          <Text style={t["body-6"]}>A little further, together.</Text>
+          <Text style={t["body-6"]}>Carpool</Text>
           <View style={[s.row, { gap: 12 }]}>
             <Text style={t["caption-5"]}>
               {new Date().toLocaleDateString("en-IN", {
@@ -330,7 +306,7 @@ export default function RootNavigator() {
         theme={theme}
         documentTitle={{
           formatter: (options, route) =>
-            `${options?.title ?? route?.name ?? "Journey"} · RideAlong`,
+            `${options?.title ?? route?.name ?? "Journey"} · Blah Blah`,
         }}
       >
         {user ? (

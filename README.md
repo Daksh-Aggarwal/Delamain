@@ -1,6 +1,6 @@
-# RideAlong
+# Blah Blah
 
-A carpool app for the journeys between. Drivers publish a route; riders find seats along a portion of that route. Built with Java 17, Spring Boot 3, explicit JDBC DAOs, MySQL 8, and React Native + Expo + TypeScript.
+A carpool app. Drivers publish a route; riders find seats along a portion of that route. Built with Java 17, Spring Boot 3, explicit JDBC DAOs, MySQL 8, and React Native + Expo + TypeScript.
 
 The specification is in [`docs/PROJECT.md`](docs/PROJECT.md), [`docs/BACKEND.md`](docs/BACKEND.md), and [`docs/MOBILE.md`](docs/MOBILE.md). Design and implementation choices are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -51,7 +51,7 @@ Both trips depart **tomorrow relative to the first database startup**, at 08:30 
 ### Three-minute walkthrough
 
 1. Use **Try the demo account** to sign in as Meera.
-2. Choose **Rajpura → Panipat** under familiar routes. Keep tomorrow and one seat, then select **Find my ride**.
+2. Choose **Rajpura → Panipat** under suggested routes. Keep tomorrow and one seat, then select **Find my ride**.
 3. Open Arjun's Patiala → Delhi ride. The fare is approximately ₹417.35 per seat for this segment, rather than the ₹780 full-route fare.
 4. Select **Request a seat**. My bookings shows **Pending**.
 5. Sign out from Profile. Sign in as `arjun@ridealong.test`.

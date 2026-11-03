@@ -20,3 +20,5 @@ Agents: append one line per non-obvious choice you make (date, decision, reason)
 - 2026-11-03: The workspace had no Git repository; Expo generated a nested one. Its bootstrap history was preserved in /tmp and replaced with a unified repository containing verified backend and mobile commits.
 - 2026-11-03: Plain React Navigation follows the user-supplied MOBILE.md over the generic Expo Router recommendation in the generated mobile/AGENTS.md.
 - 2026-11-03: Standard Expo ESLint tooling is development-only; the lint script invokes ESLint directly because the Expo CLI mis-detected the installed ESLint version.
+
+- 2026-11-03: Rebranded the app to Blah Blah and removed decorative slogans, repeated promotional panels, and map overlays. Existing demo email addresses and native credential-storage keys remain compatible.

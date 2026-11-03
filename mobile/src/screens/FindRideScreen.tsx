@@ -6,7 +6,6 @@ import {
   Pressable,
   useWindowDimensions,
 } from "react-native";
-import { useAuth } from "../auth/AuthContext";
 import {
   colors as c,
   type as t,
@@ -22,7 +21,6 @@ import { Location } from "../types";
 export default function FindRideScreen({ navigation }: any) {
   const wide = useWindowDimensions().width > 1120;
   const mobile = useWindowDimensions().width < 650;
-  const { user } = useAuth();
   const [pickup, setPickup] = useState<Location | null>(null);
   const [dropoff, setDropoff] = useState<Location | null>(null);
   const [date, setDate] = useState(tomorrow());
@@ -58,30 +56,13 @@ export default function FindRideScreen({ navigation }: any) {
         ]}
       >
         <View style={{ gap: 8, flex: 1 }}>
-          <Text style={t["caption-3"]}>THE ROAD IS BETTER TOGETHER</Text>
           <Text style={mobile ? t["heading-3"] : t["heading-2"]}>
-            {mobile ? "Where are\nwe headed?" : "Where are we headed?"}
+            Find a ride
           </Text>
           <Text style={[t["body-3"], { color: c.muted }]}>
-            Find your people. Share the way.
+            Choose your pickup, destination and departure date.
           </Text>
         </View>
-        {!mobile && (
-          <View
-            style={{
-              backgroundColor: c.pale,
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 99,
-            }}
-          >
-            <Text
-              style={[t["caption-3"], { color: c.green, letterSpacing: 0 }]}
-            >
-              Hello, {user?.name.split(" ")[0]} ↗
-            </Text>
-          </View>
-        )}
       </View>
       <View
         style={{
@@ -97,7 +78,7 @@ export default function FindRideScreen({ navigation }: any) {
           ]}
         >
           <View style={[s.row, { justifyContent: "space-between" }]}>
-            <Text style={t["heading-5"]}>Find a ride</Text>
+            <Text style={t["heading-5"]}>Route details</Text>
             <Icon name="route" color={c.green} />
           </View>
           <View style={{ gap: 12, zIndex: 5 }}>
@@ -141,7 +122,6 @@ export default function FindRideScreen({ navigation }: any) {
           <View style={[s.row, { justifyContent: "space-between" }]}>
             <View style={{ gap: 4 }}>
               <Text style={s.label}>Seats</Text>
-              <Text style={t["caption-5"]}>Room for your company</Text>
             </View>
             <Stepper value={seats} onChange={setSeats} />
           </View>
@@ -152,7 +132,7 @@ export default function FindRideScreen({ navigation }: any) {
           <View style={[s.row, { gap: 8, justifyContent: "center" }]}>
             <Icon name="check" size={14} color={c.green} />
             <Text style={t["caption-5"]}>
-              Your fare reflects only the distance you ride.
+              Fare is based on the distance you travel.
             </Text>
           </View>
         </View>
@@ -162,7 +142,7 @@ export default function FindRideScreen({ navigation }: any) {
       </View>
       <View style={{ gap: 16 }}>
         <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={t["heading-5"]}>A few familiar routes</Text>
+          <Text style={t["heading-5"]}>Suggested routes</Text>
           {!mobile && <Text style={t["caption-5"]}>PUNJAB & BEYOND</Text>}
         </View>
         <View style={{ flexDirection: mobile ? "column" : "row", gap: 16 }}>
@@ -170,11 +150,10 @@ export default function FindRideScreen({ navigation }: any) {
             {
               a: 0,
               b: 4,
-              tag: "THE CITY CONNECTION",
               km: "Via Rajpura & Panipat",
             },
-            { a: 1, b: 5, tag: "A CHANGE OF SCENERY", km: "Via Zirakpur" },
-            { a: 1, b: 3, tag: "ALONG THE HIGHWAY", km: "Via Ambala & Karnal" },
+            { a: 1, b: 5, km: "Via Zirakpur" },
+            { a: 1, b: 3, km: "Via Ambala & Karnal" },
           ].map((r, i) => (
             <Pressable
               key={i}
@@ -201,10 +180,6 @@ export default function FindRideScreen({ navigation }: any) {
                 },
               ]}
             >
-              <View style={[s.row, { justifyContent: "space-between" }]}>
-                <Text style={t["caption-3"]}>{r.tag}</Text>
-                <Icon name="arrow" size={16} color={c.green} />
-              </View>
               <Text style={t["heading-6"]}>
                 {places[r.a].label.split(",")[0]}{" "}
                 <Text style={{ color: c.muted }}>→</Text>{" "}
@@ -214,62 +189,6 @@ export default function FindRideScreen({ navigation }: any) {
             </Pressable>
           ))}
         </View>
-      </View>
-      <View
-        style={{
-          backgroundColor: c.lime,
-          padding: mobile ? 24 : 32,
-          borderRadius: 16,
-          flexDirection: mobile ? "column" : "row",
-          alignItems: mobile ? "flex-start" : "center",
-          gap: 24,
-          justifyContent: "space-between",
-        }}
-      >
-        <View style={[s.row, { gap: 24, flex: 1 }]}>
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 99,
-              borderWidth: 1,
-              borderColor: "#ADC783",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <Icon name="car" size={28} color={c.green} />
-          </View>
-          <View style={{ gap: 4, flex: 1 }}>
-            <Text style={t["heading-5"]}>Going the same way?</Text>
-            <Text style={[t["body-6"], { color: c.green }]}>
-              Put your spare seats to good use. Share the cost of your next
-              trip.
-            </Text>
-          </View>
-        </View>
-        <Button
-          secondary
-          onPress={() => navigation.getParent()?.navigate("Offer")}
-          icon="arrow"
-          style={{ backgroundColor: "white", paddingHorizontal: 24 }}
-        >
-          Offer a ride
-        </Button>
-      </View>
-      <View
-        style={[
-          s.row,
-          {
-            justifyContent: "space-between",
-            gap: 16,
-            flexWrap: "wrap",
-            paddingBottom: 8,
-          },
-        ]}
-      >
-        <Text style={t["caption-5"]}>A little company goes a long way.</Text>
-        <Text style={t["caption-5"]}>RideAlong · Made for the in between</Text>
       </View>
     </ScrollView>
   );

@@ -49,9 +49,8 @@ export default function MyTripsScreen({ navigation, route }: any) {
       }
     >
       <ScreenHeading
-        eyebrow="YOU'RE IN THE DRIVER'S SEAT"
         title="My trips"
-        body="Your upcoming plans and the people joining you."
+        body="Trips you have offered and passenger requests."
       />
       {route.params?.created && (
         <Text
@@ -75,8 +74,8 @@ export default function MyTripsScreen({ navigation, route }: any) {
         <Loading />
       ) : !trips.length && !error ? (
         <Empty
-          title="Your next drive could be a shared one"
-          body="Add your route, choose a departure and make a little room for company."
+          title="No trips offered yet"
+          body="Publish a trip with your route, departure time and available seats."
           action="Offer my first ride"
           onPress={() => navigation.getParent()?.navigate("Offer")}
         />

@@ -76,7 +76,6 @@ export default function TripRequestsScreen({ navigation, route }: any) {
       }
     >
       <ScreenHeading
-        eyebrow="YOUR TRIP, YOUR COMPANY"
         title={
           detail
             ? `${short(detail.trip.originLabel)} → ${short(detail.trip.destLabel)}`
@@ -123,8 +122,8 @@ export default function TripRequestsScreen({ navigation, route }: any) {
             <Text style={t["heading-5"]}>Passenger requests</Text>
             {!bookings.length ? (
               <Empty
-                title="A little company is on the way"
-                body="New passenger requests will appear here. Pull down to refresh."
+                title="No passenger requests yet"
+                body="Requests for this trip will appear here."
               />
             ) : (
               bookings.map((b) => (

@@ -196,9 +196,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
         <Icon name="route" size={24} color={c.lime} />
       </View>
       {!compact && (
-        <Text style={[t["heading-5"], { letterSpacing: -1 }]}>
-          ridealong<Text style={{ color: c.green }}>↗</Text>
-        </Text>
+        <Text style={[t["heading-5"], { letterSpacing: -1 }]}>Blah Blah</Text>
       )}
     </View>
   );

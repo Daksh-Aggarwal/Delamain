@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "RideAlong",
-    "slug": "ridealong",
+    "name": "Blah Blah",
+    "slug": "blahblah",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,6 +29,6 @@
         }
       ]
     ],
-    "scheme": "ridealong"
+    "scheme": "blahblah"
   }
 }

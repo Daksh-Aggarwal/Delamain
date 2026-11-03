@@ -59,9 +59,8 @@ export default function MyBookingsScreen({ navigation, route }: any) {
       }
     >
       <ScreenHeading
-        eyebrow="YOUR SEAT ON THE ROAD"
         title="My bookings"
-        body="All your shared journeys, from the first request to the road ahead."
+        body="Track seat requests and confirmed bookings."
       />
       {route.params?.requested &&
         bookings.some((x) => x.booking.status === "PENDING") && (
@@ -93,8 +92,8 @@ export default function MyBookingsScreen({ navigation, route }: any) {
         <Loading />
       ) : !bookings.length && !error ? (
         <Empty
-          title="Your next journey is waiting"
-          body="Find a ride along your route and send a seat request. Your plans will appear here."
+          title="No bookings yet"
+          body="Search for a ride and send a seat request to the driver."
           action="Find a ride"
           onPress={() => navigation.navigate("Find")}
         />

@@ -81,28 +81,17 @@ export function AuthScreen({ navigation, route }: any) {
                 paddingVertical: wide ? 48 : 16,
               }}
             >
-              <View style={[s.row, { gap: 8 }]}>
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 8,
-                    backgroundColor: c.green,
-                  }}
-                />
-                <Text style={t["caption-3"]}>LESS SOLO. MORE SHARED.</Text>
-              </View>
               <Text
                 style={[
                   wide ? t["heading-1"] : t["heading-3"],
                   { maxWidth: 600 },
                 ]}
               >
-                Good roads.{"\n"}Better company.
+                Find a carpool.
               </Text>
               <Text style={[t["body-3"], { maxWidth: 400, color: c.muted }]}>
-                A seat for your journey. Company for the road. Find people going
-                your way.
+                Search by pickup and dropoff, or post a trip with seats to
+                share.
               </Text>
               {wide && (
                 <View style={{ height: 360, marginTop: 8 }}>
@@ -110,7 +99,6 @@ export function AuthScreen({ navigation, route }: any) {
                 </View>
               )}
             </View>
-            <Text style={t["caption-5"]}>Made for the journeys between.</Text>
           </View>
           <View
             style={{
@@ -129,16 +117,13 @@ export function AuthScreen({ navigation, route }: any) {
               }}
             >
               <View style={{ gap: 8 }}>
-                <Text style={t["caption-3"]}>
-                  YOUR NEXT CHAPTER STARTS HERE
-                </Text>
                 <Text style={t["heading-3"]}>
-                  {register ? "Come along." : "Welcome back."}
+                  {register ? "Create an account" : "Sign in"}
                 </Text>
                 <Text style={t["body-6"]}>
                   {register
-                    ? "One account. Ride or drive whenever you like."
-                    : "A familiar route. A few new faces."}
+                    ? "Use the same account to book and offer rides."
+                    : "Sign in to book or offer a ride."}
                 </Text>
               </View>
               {register && (
@@ -185,9 +170,7 @@ export function AuthScreen({ navigation, route }: any) {
                 ]}
               >
                 <Text style={t["body-6"]}>
-                  {register
-                    ? "Already part of the journey?"
-                    : "New around here?"}
+                  {register ? "Already have an account?" : "No account yet?"}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -213,11 +196,10 @@ export function AuthScreen({ navigation, route }: any) {
                   }}
                 >
                   <Text style={[t["caption-3"], { color: c.green }]}>
-                    TAKE A LOOK AROUND
+                    DEMO ACCOUNT
                   </Text>
                   <Text style={t["body-6"]}>
-                    Use the seeded rider account to try the complete booking
-                    journey.
+                    Sign in as Meera to try searching and booking.
                   </Text>
                   <Button
                     secondary
@@ -229,9 +211,6 @@ export function AuthScreen({ navigation, route }: any) {
                   </Button>
                 </View>
               )}
-              <Text style={[t["caption-5"], { textAlign: "center" }]}>
-                Shared journeys. Clear fares. Your choice.
-              </Text>
             </View>
           </View>
         </View>

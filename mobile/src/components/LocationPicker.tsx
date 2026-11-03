@@ -47,7 +47,7 @@ async function geocode(
         headers:
           Platform.OS === "web"
             ? {}
-            : { "User-Agent": "RideAlongStudentProject" },
+            : { "User-Agent": "BlahBlahStudentProject" },
       },
     );
     if (!res.ok)

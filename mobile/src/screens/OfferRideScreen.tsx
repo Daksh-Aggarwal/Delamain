@@ -78,15 +78,14 @@ export default function OfferRideScreen({ navigation }: any) {
       contentContainerStyle={s.page}
     >
       <ScreenHeading
-        eyebrow="MAKE ROOM FOR A GOOD JOURNEY"
-        title="Your route. A little more company."
-        body="Share your spare seats and the cost of getting there."
+        title="Offer a ride"
+        body="Add your route, departure time and available seats."
       />
       <View style={{ flexDirection: wide ? "row" : "column", gap: 24 }}>
         <View
           style={[s.card, { width: wide ? 440 : "100%", gap: 24, zIndex: 2 }]}
         >
-          <Text style={t["heading-5"]}>The road ahead</Text>
+          <Text style={t["heading-5"]}>Trip details</Text>
           <LocationPicker
             label="Leaving from"
             value={origin}
@@ -162,7 +161,7 @@ export default function OfferRideScreen({ navigation }: any) {
           </Text>
           <View style={[s.card, { backgroundColor: c.pale, gap: 8 }]}>
             <Text style={[t["heading-6"], { color: c.green }]}>
-              A good ride starts with a clear route.
+              Route matching
             </Text>
             <Text style={t["body-6"]}>
               Riders can join anywhere within 3 km of your route, travelling in

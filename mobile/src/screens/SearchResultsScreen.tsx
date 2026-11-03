@@ -42,7 +42,6 @@ export default function SearchResultsScreen({ navigation, route }: any) {
       }
     >
       <ScreenHeading
-        eyebrow="YOUR NEXT JOURNEY"
         title={`${short(search.pickup.label)} → ${short(search.dropoff.label)}`}
         body={`${dateLabel(search.date + "T12:00:00")} · ${search.seats} ${search.seats === 1 ? "seat" : "seats"}`}
         back={() => navigation.goBack()}
@@ -58,7 +57,7 @@ export default function SearchResultsScreen({ navigation, route }: any) {
       ) : !error && results.length === 0 ? (
         <Empty
           title="No rides along that route yet"
-          body="Try another date or a nearby pickup point. Your next shared journey could be just around the corner."
+          body="Try another date or a nearby pickup point."
           action="Adjust my search"
           onPress={() => navigation.goBack()}
         />

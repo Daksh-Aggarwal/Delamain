@@ -109,4 +109,4 @@ The dependency audit reports 25 moderate advisories in Expo and lint tooling's d
 
 ## Verification performed during implementation
 
-Java 17 compilation and 10 JUnit tests passed. TypeScript checking and production web, iOS, and Android bundle exports passed. Expo Doctor passed all 20 checks. The API smoke script passed against an isolated MySQL 8.4 instance, including competing last-seat requests. Browser checks covered rider search → request → driver acceptance, plus the 390 px layout. No physical iOS/Android device has been tested.
+Java 17 compilation, executable JAR packaging, and 10 JUnit tests passed. Lint passed with zero warnings. TypeScript checking and production web, iOS, and Android bundle exports passed. Expo Doctor passed all 20 checks. The API smoke script passed against an isolated MySQL 8.4 instance, including competing last-seat requests. Browser checks covered rider search → request → driver acceptance, plus the 390 px layout. No physical iOS/Android device has been tested.

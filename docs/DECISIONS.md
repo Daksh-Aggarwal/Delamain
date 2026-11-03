@@ -17,4 +17,6 @@ Agents: append one line per non-obvious choice you make (date, decision, reason)
 - 2026-11-03: Nominatim requests are cached and queued within the client session to keep at most one request per second across fields; eight city presets support the demo without geocoding.
 - 2026-11-03: Seed departures are tomorrow relative to initial database creation and do not advance on restarts, avoiding changes to existing bookings.
 - 2026-11-03: A checksum-verified Maven bootstrap supports machines without Maven; the real API smoke test uses only Python's standard library.
-- 2026-11-03: No Git repository existed in the supplied workspace, so milestone commits were not fabricated; runnable milestone functionality is present in the final source.
+- 2026-11-03: The workspace had no Git repository; Expo generated a nested one. Its bootstrap history was preserved in /tmp and replaced with a unified repository containing verified backend and mobile commits.
+- 2026-11-03: Plain React Navigation follows the user-supplied MOBILE.md over the generic Expo Router recommendation in the generated mobile/AGENTS.md.
+- 2026-11-03: Standard Expo ESLint tooling is development-only; the lint script invokes ESLint directly because the Expo CLI mis-detected the installed ESLint version.

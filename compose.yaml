@@ -1,0 +1,17 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: carpool
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-root}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - carpool_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  carpool_data:

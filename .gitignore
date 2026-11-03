@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+target/
+.env
+.env.*
+!.env.example
+application-local.properties
+.DS_Store
+*.log
+dist-native/

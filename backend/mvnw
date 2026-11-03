@@ -1,0 +1,18 @@
+#!/bin/sh
+# Small pinned Maven bootstrap for macOS/Linux. Uses installed Maven when available.
+set -eu
+cd "$(dirname "$0")"
+if command -v mvn >/dev/null 2>&1; then exec mvn "$@"; fi
+version=3.9.11
+cache="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/apache-maven-$version"
+if [ ! -x "$cache/bin/mvn" ]; then
+  mkdir -p "$(dirname "$cache")"
+  archive="$(mktemp)"
+  trap 'rm -f "$archive"' EXIT HUP INT TERM
+  curl -fL "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$version/apache-maven-$version-bin.tar.gz" -o "$archive"
+  expected=bcfe4fe305c962ace56ac7b5fc7a08b87d5abd8b7e89027ab251069faebee516b0ded8961445d6d91ec1985dfe30f8153268843c89aa392733d1a3ec956c9978
+  actual=$(shasum -a 512 "$archive" | cut -d ' ' -f 1)
+  [ "$expected" = "$actual" ] || { echo 'Maven checksum mismatch' >&2; exit 1; }
+  tar -xzf "$archive" -C "$(dirname "$cache")"
+fi
+exec "$cache/bin/mvn" "$@"

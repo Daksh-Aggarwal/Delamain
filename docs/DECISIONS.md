@@ -1,0 +1,20 @@
+# DECISIONS.md
+Agents: append one line per non-obvious choice you make (date, decision, reason).
+
+- Spring JdbcTemplate + DAO classes instead of JPA: matches syllabus Unit 4 and keeps SQL explicit.
+- Matching via polyline projection with fixed tolerance (3 km) and min segment (500 m); no routing engine.
+- Only ACCEPTED bookings consume seats.
+- Fare pro-rated by route distance share.
+
+- 2026-11-03: The implementation lives in backend/ and mobile/ beside the supplied docs; the user's whole-project request combines the milestones in this build.
+- 2026-11-03: MySQL remains the database implementation; Compose supplies MySQL 8.0 and verification used an isolated MySQL 8.4 server because Docker was unavailable locally.
+- 2026-11-03: The UI uses ivory, forest green, and lime with a desktop navigation rail and mobile bottom tabs; native keeps the system font while web uses Manrope, with no animation libraries.
+- 2026-11-03: Fare is stored and returned per seat; booking totals multiply the fare by the requested seats, preserving the specified matching formula.
+- 2026-11-03: Booking transactions use READ_COMMITTED plus the trip-row lock; a real concurrent test exposed stale capacity snapshots under MySQL's default REPEATABLE_READ when the initial booking lookup preceded the lock.
+- 2026-11-03: JWT signing uses JDK HmacSHA256 and Jackson without an extra JWT library; the algorithm is fixed and signatures use constant-time comparison.
+- 2026-11-03: Native JWTs persist in SecureStore; browser JWTs are memory-only, requiring sign-in again after refresh.
+- 2026-11-03: Web maps use direct OSM tiles plus an SVG route overlay, zoom and pin placement rather than a coordinate placeholder; native uses react-native-maps.
+- 2026-11-03: Nominatim requests are cached and queued within the client session to keep at most one request per second across fields; eight city presets support the demo without geocoding.
+- 2026-11-03: Seed departures are tomorrow relative to initial database creation and do not advance on restarts, avoiding changes to existing bookings.
+- 2026-11-03: A checksum-verified Maven bootstrap supports machines without Maven; the real API smoke test uses only Python's standard library.
+- 2026-11-03: No Git repository existed in the supplied workspace, so milestone commits were not fabricated; runnable milestone functionality is present in the final source.

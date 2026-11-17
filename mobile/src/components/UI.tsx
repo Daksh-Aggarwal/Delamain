@@ -17,16 +17,8 @@ export function Icon({
   size?: number;
   color?: string;
 }) {
-  const line = (
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    rotate = 0,
-    key = 0,
-  ) => (
+  const line = (x: number, y: number, w: number, h: number, rotate = 0) => (
     <View
-      key={key}
       style={{
         position: "absolute",
         left: x * size,
@@ -39,9 +31,8 @@ export function Icon({
       }}
     />
   );
-  const ring = (x: number, y: number, r: number, key = 0) => (
+  const ring = (x: number, y: number, r: number) => (
     <View
-      key={key}
       style={{
         position: "absolute",
         left: x * size,

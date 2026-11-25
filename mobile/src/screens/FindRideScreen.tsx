@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
-  useWindowDimensions,
+  Platform,
 } from "react-native";
 import {
   colors as c,
@@ -12,20 +12,23 @@ import {
   shared as s,
   tomorrow,
   localDate,
+  useResponsive,
+  shadows,
 } from "../theme";
-import { Button, Icon, Stepper, ErrorBox } from "../components/UI";
+import { Button, Icon, Stepper, ErrorBox, FadeInView } from "../components/UI";
 import LocationPicker, { places } from "../components/LocationPicker";
 import DateField from "../components/DateField";
 import RouteMap from "../components/RouteMap";
 import { Location } from "../types";
+
 export default function FindRideScreen({ navigation }: any) {
-  const wide = useWindowDimensions().width > 1120;
-  const mobile = useWindowDimensions().width < 650;
+  const { isDesktop, isMobile, contentPadding } = useResponsive();
   const [pickup, setPickup] = useState<Location | null>(null);
   const [dropoff, setDropoff] = useState<Location | null>(null);
   const [date, setDate] = useState(tomorrow());
   const [seats, setSeats] = useState(1);
   const [error, setError] = useState("");
+
   const search = () => {
     if (!pickup || !dropoff || !date) {
       setError("Choose a pickup, dropoff and departure date.");
@@ -40,54 +43,74 @@ export default function FindRideScreen({ navigation }: any) {
       search: { pickup, dropoff, date, seats },
     });
   };
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[s.page, { padding: mobile ? 24 : 40, gap: 32 }]}
+      contentContainerStyle={[
+        s.page,
+        {
+          padding: contentPadding,
+          gap: isMobile ? 16 : 20,
+        },
+      ]}
     >
-      <View
-        style={[
-          s.row,
-          {
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: 16,
-          },
-        ]}
-      >
-        <View style={{ gap: 8, flex: 1 }}>
-          <Text style={mobile ? t["heading-3"] : t["heading-2"]}>
+      <FadeInView>
+        <View style={{ gap: 2 }}>
+          <Text
+            style={[
+              isMobile ? t["heading-3"] : t["heading-2"],
+              { fontWeight: "800", letterSpacing: -0.8 },
+            ]}
+          >
             Find a ride
           </Text>
-          <Text style={[t["body-3"], { color: c.muted }]}>
-            Choose your pickup, destination and departure date.
+          <Text style={[t["body-6"], { color: c.muted }]}>
+            Search routes by pickup, destination, and date.
           </Text>
         </View>
-      </View>
+      </FadeInView>
+
+      {/* Main Search & Interactive Map Flow */}
       <View
         style={{
-          flexDirection: wide ? "row" : "column",
-          gap: 24,
+          flexDirection: isDesktop ? "row" : "column",
+          gap: 20,
           alignItems: "stretch",
         }}
       >
+        {/* Search Panel Card */}
         <View
           style={[
             s.card,
-            { width: wide ? 400 : "100%", gap: 16, zIndex: 5, padding: 24 },
+            shadows.md,
+            {
+              width: isDesktop ? 400 : "100%",
+              gap: 14,
+              zIndex: 10,
+              padding: isMobile ? 16 : 20,
+              borderRadius: 16,
+            },
           ]}
         >
-          <View style={[s.row, { justifyContent: "space-between" }]}>
-            <Text style={t["heading-5"]}>Route details</Text>
-            <Icon name="route" color={c.green} />
-          </View>
-          <View style={{ gap: 12, zIndex: 5 }}>
+          {/* Connected Route Inputs */}
+          <View style={{ gap: 10, position: "relative" }}>
             <LocationPicker
               label="Leaving from"
               value={pickup}
               onChange={setPickup}
+              placeholder="Origin city or landmark"
             />
-            <View style={{ alignItems: "flex-end", height: 0, zIndex: 25 }}>
+
+            {/* Centered Swap Button */}
+            <View
+              style={{
+                position: "absolute",
+                right: 10,
+                top: 68,
+                zIndex: 25,
+              }}
+            >
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Swap pickup and dropoff"
@@ -95,65 +118,102 @@ export default function FindRideScreen({ navigation }: any) {
                   setPickup(dropoff);
                   setDropoff(pickup);
                 }}
-                style={{
-                  position: "absolute",
-                  top: -12,
-                  right: 16,
-                  width: 32,
-                  height: 32,
-                  borderRadius: 99,
-                  backgroundColor: c.bg,
-                  borderColor: c.line,
-                  borderWidth: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                style={({ pressed, hovered }: any) => [
+                  {
+                    width: 30,
+                    height: 30,
+                    borderRadius: 99,
+                    backgroundColor: c.surface,
+                    borderColor: c.line,
+                    borderWidth: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    opacity: pressed ? 0.75 : hovered ? 0.9 : 1,
+                    transform: [{ scale: pressed ? 0.92 : 1 }],
+                    ...shadows.sm,
+                  },
+                  Platform.OS === "web"
+                    ? ({
+                        transition: "all 0.15s ease",
+                        cursor: "pointer",
+                      } as any)
+                    : {},
+                ]}
               >
-                <Text style={[t["title-3"], { color: c.green }]}>⇅</Text>
+                <Icon name="swap" size={15} color={c.green} />
               </Pressable>
             </View>
+
             <LocationPicker
               label="Going to"
               value={dropoff}
               onChange={setDropoff}
+              placeholder="Destination city or landmark"
             />
           </View>
+
           <DateField value={date} onChange={setDate} />
-          <View style={[s.row, { justifyContent: "space-between" }]}>
-            <View style={{ gap: 4 }}>
-              <Text style={s.label}>Seats</Text>
-            </View>
+
+          <View
+            style={[
+              s.row,
+              {
+                justifyContent: "space-between",
+                backgroundColor: c.bgSubtle,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: c.lineLight,
+              },
+            ]}
+          >
+            <Text style={[t["title-3"], { fontSize: 14 }]}>Seats</Text>
             <Stepper value={seats} onChange={setSeats} />
           </View>
+
           <ErrorBox message={error} />
-          <Button onPress={search} icon="search">
-            Find my ride
+
+          <Button onPress={search} icon="search" size="lg">
+            Search rides
           </Button>
-          <View style={[s.row, { gap: 8, justifyContent: "center" }]}>
-            <Icon name="check" size={14} color={c.green} />
-            <Text style={t["caption-5"]}>
-              Fare is based on the distance you travel.
-            </Text>
-          </View>
         </View>
-        <View style={{ flex: 1, minHeight: wide ? 550 : 360 }}>
+
+        {/* Map Preview Container */}
+        <View
+          style={[
+            s.card,
+            shadows.sm,
+            {
+              flex: 1,
+              minHeight: isDesktop ? 400 : 240,
+              padding: 0,
+              overflow: "hidden",
+              borderRadius: 16,
+              backgroundColor: c.surface,
+            },
+          ]}
+        >
           <RouteMap pickup={pickup} dropoff={dropoff} hero />
         </View>
       </View>
-      <View style={{ gap: 16 }}>
-        <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={t["heading-5"]}>Suggested routes</Text>
-          {!mobile && <Text style={t["caption-5"]}>PUNJAB & BEYOND</Text>}
-        </View>
-        <View style={{ flexDirection: mobile ? "column" : "row", gap: 16 }}>
+
+      {/* Suggested Routes Section */}
+      <View style={{ gap: 10 }}>
+        <Text style={[t["title-3"], { fontWeight: "700", color: c.ink }]}>
+          Quick routes
+        </Text>
+
+        <View
+          style={{
+            flexDirection: isMobile ? "column" : "row",
+            gap: 12,
+          }}
+        >
           {[
-            {
-              a: 0,
-              b: 4,
-              km: "Via Rajpura & Panipat",
-            },
-            { a: 1, b: 5, km: "Via Zirakpur" },
-            { a: 1, b: 3, km: "Via Ambala & Karnal" },
+            { a: 0, b: 4, via: "Via Rajpura & Panipat" },
+            { a: 1, b: 5, via: "Via Zirakpur" },
+            { a: 1, b: 3, via: "Via Ambala & Karnal" },
           ].map((r, i) => (
             <Pressable
               key={i}
@@ -173,19 +233,43 @@ export default function FindRideScreen({ navigation }: any) {
                 s.card,
                 {
                   flex: 1,
-                  padding: 24,
-                  gap: 16,
+                  padding: 14,
+                  gap: 4,
                   backgroundColor: hovered ? c.pale : c.surface,
+                  borderColor: hovered ? c.green : c.line,
+                  borderRadius: 12,
                   transform: [{ scale: pressed ? 0.98 : 1 }],
+                  ...(hovered ? shadows.md : shadows.sm),
                 },
+                Platform.OS === "web"
+                  ? ({
+                      transition: "all 0.15s ease",
+                      cursor: "pointer",
+                    } as any)
+                  : {},
               ]}
             >
-              <Text style={t["heading-6"]}>
-                {places[r.a].label.split(",")[0]}{" "}
-                <Text style={{ color: c.muted }}>→</Text>{" "}
-                {places[r.b].label.split(",")[0]}
+              <View
+                style={[
+                  s.row,
+                  { justifyContent: "space-between", alignItems: "center" },
+                ]}
+              >
+                <Text
+                  style={[
+                    t["heading-6"],
+                    { fontSize: 15, fontWeight: "700" },
+                  ]}
+                >
+                  {places[r.a].label.split(",")[0]}{" "}
+                  <Text style={{ color: c.mutedLight }}>→</Text>{" "}
+                  {places[r.b].label.split(",")[0]}
+                </Text>
+                <Icon name="arrow" size={14} color={c.green} />
+              </View>
+              <Text style={[t["caption-5"], { color: c.muted, fontSize: 12 }]}>
+                {r.via}
               </Text>
-              <Text style={t["body-6"]}>{r.km}</Text>
             </Pressable>
           ))}
         </View>

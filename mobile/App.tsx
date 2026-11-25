@@ -19,7 +19,7 @@ export default function App() {
       "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap";
     document.head.appendChild(fonts);
     const style = document.createElement("style");
-    style.textContent = `html,body,#root{height:100%;margin:0;background:#F6F6F0}body{font-family:Manrope,system-ui,sans-serif}*{box-sizing:border-box}input:focus-visible,button:focus-visible,[role=button]:focus-visible,[role=tab]:focus-visible{outline:2px solid #315C43!important;outline-offset:3px}input{color-scheme:light}a{color:inherit}button{font-family:inherit}::selection{background:#D8EDAE}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#CDD4C5;border-radius:8px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+    style.textContent = `html,body,#root{height:100%;margin:0;background:#F8FAF8}body{font-family:Manrope,-apple-system,BlinkMacSystemFont,sans-serif;color:#0F172A}*{box-sizing:border-box}input:focus-visible,button:focus-visible,[role=button]:focus-visible,[role=tab]:focus-visible{outline:2px solid #0E4D34!important;outline-offset:2px}input{color-scheme:light}a{color:inherit}button{font-family:inherit}::selection{background:#D1FAE5;color:#0E4D34}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}::-webkit-scrollbar-track{background:transparent}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
     document.head.appendChild(style);
     return () => {
       meta.remove();

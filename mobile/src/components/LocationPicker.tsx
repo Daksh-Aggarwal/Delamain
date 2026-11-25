@@ -9,9 +9,10 @@ import {
 } from "react-native";
 import * as ExpoLocation from "expo-location";
 import { Location } from "../types";
-import { colors as c, type as t, shared as s } from "../theme";
+import { colors as c, type as t, shared as s, shadows } from "../theme";
 import { Icon, Button, ErrorBox } from "./UI";
 import RouteMap from "./RouteMap";
+
 export const places: Location[] = [
   { label: "Patiala, Punjab", lat: 30.3398, lng: 76.3869 },
   { label: "Rajpura, Punjab", lat: 30.483, lng: 76.593 },
@@ -22,9 +23,11 @@ export const places: Location[] = [
   { label: "Zirakpur, Punjab", lat: 30.6942, lng: 76.8606 },
   { label: "Karnal, Haryana", lat: 29.6857, lng: 76.9905 },
 ];
+
 let lastRequest = 0;
 let queue = Promise.resolve();
 const cache = new Map<string, Location[]>();
+
 async function geocode(
   query: string,
   signal: AbortSignal,
@@ -66,14 +69,17 @@ async function geocode(
     release();
   }
 }
+
 export default function LocationPicker({
   label,
   value,
   onChange,
+  placeholder = "City, neighbourhood or landmark",
 }: {
   label: string;
   value: Location | null;
   onChange: (p: Location | null) => void;
+  placeholder?: string;
 }) {
   const typing = useRef(false);
   const [query, setQuery] = useState(value?.label || "");
@@ -84,10 +90,12 @@ export default function LocationPicker({
   const [map, setMap] = useState(false);
   const [pin, setPin] = useState<Location | null>(null);
   const [locating, setLocating] = useState(false);
+
   useEffect(() => {
     if (!typing.current) setQuery(value?.label || "");
     typing.current = false;
   }, [value?.label]);
+
   useEffect(() => {
     if (!open || query.length < 3 || query === value?.label) return;
     const abort = new AbortController();
@@ -113,6 +121,7 @@ export default function LocationPicker({
       abort.abort();
     };
   }, [query, open, value?.label]);
+
   const select = (p: Location) => {
     typing.current = false;
     onChange(p);
@@ -121,6 +130,7 @@ export default function LocationPicker({
     setResults([]);
     setError("");
   };
+
   const nearby = async () => {
     setLocating(true);
     setError("");
@@ -144,40 +154,46 @@ export default function LocationPicker({
       setLocating(false);
     }
   };
+
   const local = places.filter(
     (p) => !query || p.label.toLowerCase().includes(query.toLowerCase()),
   );
   const options = results.length && query.length >= 3 ? results : local;
+  const isDropoff = label.toLowerCase().includes("going") || label.toLowerCase().includes("drop");
+
   return (
-    <View style={{ gap: 8, zIndex: open ? 20 : 1 }}>
+    <View style={{ gap: 6, zIndex: open ? 20 : 1 }}>
       <Text style={s.label}>{label}</Text>
       <View
         style={[
           s.row,
           {
-            borderWidth: 1,
+            borderWidth: open ? 1.5 : 1,
             borderColor: open ? c.green : c.line,
-            borderRadius: 8,
+            borderRadius: 10,
             backgroundColor: c.surface,
             paddingHorizontal: 12,
-            minHeight: 48,
-            gap: 12,
+            minHeight: 46,
+            gap: 10,
+            ...shadows.sm,
           },
         ]}
       >
         <View
           style={{
-            width: 12,
-            height: 12,
-            borderRadius: label.toLowerCase().includes("drop") ? 2 : 9,
-            borderWidth: 2,
-            borderColor: c.green,
+            width: 14,
+            height: 14,
+            borderRadius: isDropoff ? 3 : 99,
+            borderWidth: 2.5,
+            borderColor: isDropoff ? c.amber : c.green,
+            backgroundColor: isDropoff ? "#FEF3C7" : "#DCFCE7",
           }}
         />
+
         <TextInput
           accessibilityLabel={label}
-          placeholder="City, neighbourhood or landmark"
-          placeholderTextColor={c.muted}
+          placeholder={placeholder}
+          placeholderTextColor={c.mutedLight}
           value={query}
           onChangeText={(v) => {
             typing.current = true;
@@ -192,71 +208,152 @@ export default function LocationPicker({
             {
               flex: 1,
               minWidth: 0,
-              paddingVertical: 12,
+              paddingVertical: 10,
+              color: c.ink,
               outlineStyle: "none",
             } as any,
           ]}
         />
-        {open && (
+
+        {query.length > 0 && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close locations"
-            onPress={() => setOpen(false)}
+            accessibilityLabel="Clear location"
+            onPress={() => {
+              typing.current = false;
+              setQuery("");
+              onChange(null);
+              setResults([]);
+            }}
+            style={{ padding: 4 }}
           >
-            <Icon name="close" size={16} />
+            <Icon name="close" size={14} color={c.muted} />
           </Pressable>
         )}
       </View>
+
       {open && (
-        <View style={[s.card, { padding: 12, gap: 8, borderRadius: 8 }]}>
-          {loading && <Text style={t["body-6"]}>Finding places…</Text>}
+        <View
+          style={[
+            s.card,
+            shadows.lg,
+            {
+              padding: 12,
+              gap: 6,
+              borderRadius: 14,
+              backgroundColor: c.surface,
+              borderColor: c.line,
+              marginTop: 4,
+            },
+          ]}
+        >
+          {loading && (
+            <View style={[s.row, { gap: 8, padding: 8 }]}>
+              <Icon name="clock" size={14} color={c.muted} />
+              <Text style={[t["body-6"], { color: c.muted }]}>
+                Searching locations…
+              </Text>
+            </View>
+          )}
+
           {options.slice(0, 5).map((p, i) => (
             <Pressable
               key={p.label + i}
               accessibilityRole="button"
               onPress={() => select(p)}
-              style={({
-                hovered,
-              }: {
-                hovered?: boolean;
-                pressed: boolean;
-              }) => ({
-                padding: 8,
-                backgroundColor: hovered ? c.pale : c.surface,
-                borderRadius: 4,
-              })}
+              style={({ hovered }: any) => [
+                s.row,
+                {
+                  padding: 10,
+                  backgroundColor: hovered ? c.pale : "transparent",
+                  borderRadius: 8,
+                  gap: 10,
+                },
+                Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {},
+              ]}
             >
-              <Text numberOfLines={2} style={t["body-6"]}>
+              <Icon name="map-pin" size={16} color={c.green} />
+              <Text numberOfLines={2} style={[t["body-3"], { flex: 1, fontSize: 14 }]}>
                 {p.label}
               </Text>
             </Pressable>
           ))}
+
           {!options.length && !loading && (
-            <Text style={t["body-6"]}>
+            <Text style={[t["body-6"], { padding: 8, color: c.muted }]}>
               No places found. Try a nearby city or drop a pin.
             </Text>
           )}
-          <View style={[s.row, { gap: 16, flexWrap: "wrap", padding: 8 }]}>
-            <Pressable accessibilityRole="button" onPress={() => void nearby()}>
-              <Text style={[t["body-6"], { color: c.green }]}>
-                {locating ? "Locating…" : "↗ Use my location"}
+
+          <View
+            style={[
+              s.row,
+              {
+                gap: 12,
+                flexWrap: "wrap",
+                paddingTop: 8,
+                marginTop: 4,
+                borderTopWidth: 1,
+                borderTopColor: c.lineLight,
+              },
+            ]}
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void nearby()}
+              style={({ hovered }: any) => [
+                s.row,
+                {
+                  gap: 6,
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  borderRadius: 8,
+                  backgroundColor: hovered ? c.pale : c.bgSubtle,
+                },
+              ]}
+            >
+              <Icon name="route" size={14} color={c.green} />
+              <Text style={[t["body-6"], { color: c.green, fontWeight: "600" }]}>
+                {locating ? "Locating…" : "Use current location"}
               </Text>
             </Pressable>
+
             <Pressable
               accessibilityRole="button"
               onPress={() => {
                 setMap(true);
                 setPin(value);
               }}
+              style={({ hovered }: any) => [
+                s.row,
+                {
+                  gap: 6,
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  borderRadius: 8,
+                  backgroundColor: hovered ? c.pale : c.bgSubtle,
+                },
+              ]}
             >
-              <Text style={[t["body-6"], { color: c.green }]}>
-                ⊙ Drop a pin
+              <Icon name="map-pin" size={14} color={c.green} />
+              <Text style={[t["body-6"], { color: c.green, fontWeight: "600" }]}>
+                Drop a pin
               </Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setOpen(false)}
+              style={{ marginLeft: "auto", padding: 6 }}
+            >
+              <Text style={[t["caption-5"], { color: c.muted }]}>Done</Text>
             </Pressable>
           </View>
         </View>
       )}
+
       <ErrorBox message={error} />
+
       <Modal
         visible={map}
         transparent
@@ -266,7 +363,7 @@ export default function LocationPicker({
         <View
           style={{
             flex: 1,
-            backgroundColor: "#00000066",
+            backgroundColor: "rgba(15, 23, 42, 0.45)",
             padding: 24,
             justifyContent: "center",
           }}
@@ -274,32 +371,52 @@ export default function LocationPicker({
           <View
             style={[
               s.card,
-              { width: "100%", maxWidth: 700, alignSelf: "center", gap: 16 },
+              shadows.lg,
+              {
+                width: "100%",
+                maxWidth: 720,
+                alignSelf: "center",
+                gap: 16,
+                borderRadius: 20,
+                padding: 24,
+              },
             ]}
           >
             <View style={[s.row, { justifyContent: "space-between" }]}>
-              <Text style={t["heading-5"]}>Choose your location</Text>
+              <View style={{ gap: 4 }}>
+                <Text style={[t["heading-5"], { fontWeight: "700" }]}>
+                  Choose location on map
+                </Text>
+                <Text style={t["body-6"]}>Tap anywhere to drop a pin.</Text>
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Close map"
                 onPress={() => setMap(false)}
+                style={{ padding: 6 }}
               >
-                <Icon name="close" />
+                <Icon name="close" size={20} color={c.ink} />
               </Pressable>
             </View>
-            <Text style={t["body-6"]}>Tap the map to place a pin.</Text>
-            <View style={{ height: 360 }}>
+
+            <View style={{ height: 380, borderRadius: 12, overflow: "hidden" }}>
               <RouteMap pickup={pin} onPick={setPin} />
             </View>
-            <Button
-              disabled={!pin}
-              onPress={() => {
-                if (pin) select(pin);
-                setMap(false);
-              }}
-            >
-              Use this location
-            </Button>
+
+            <View style={[s.row, { gap: 12, justifyContent: "flex-end" }]}>
+              <Button secondary onPress={() => setMap(false)}>
+                Cancel
+              </Button>
+              <Button
+                disabled={!pin}
+                onPress={() => {
+                  if (pin) select(pin);
+                  setMap(false);
+                }}
+              >
+                Use this pin
+              </Button>
+            </View>
           </View>
         </View>
       </Modal>

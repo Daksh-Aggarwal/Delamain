@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Pressable,
-  useWindowDimensions,
   Platform,
 } from "react-native";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
@@ -11,7 +10,13 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../auth/AuthContext";
-import { colors as c, type as t, shared as s } from "../theme";
+import {
+  colors as c,
+  type as t,
+  shared as s,
+  useResponsive,
+  shadows,
+} from "../theme";
 import { Brand, Icon, Avatar, Loading } from "../components/UI";
 import { AuthScreen } from "../screens/AuthScreens";
 import FindRideScreen from "../screens/FindRideScreen";
@@ -22,8 +27,10 @@ import MyTripsScreen from "../screens/MyTripsScreen";
 import TripRequestsScreen from "../screens/TripRequestsScreen";
 import MyBookingsScreen from "../screens/MyBookingsScreen";
 import ProfileScreen from "../screens/ProfileScreen";
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -35,6 +42,7 @@ const theme = {
     border: c.line,
   },
 };
+
 function FindStack() {
   return (
     <Stack.Navigator
@@ -49,6 +57,7 @@ function FindStack() {
     </Stack.Navigator>
   );
 }
+
 function TripsStack() {
   return (
     <Stack.Navigator
@@ -62,14 +71,43 @@ function TripsStack() {
     </Stack.Navigator>
   );
 }
-const labels: Record<string, { label: string; icon: string; mobile: string }> =
-  {
-    Find: { label: "Find a ride", icon: "search", mobile: "Find" },
-    Offer: { label: "Offer a ride", icon: "plus", mobile: "Offer" },
-    Trips: { label: "My trips", icon: "car", mobile: "Trips" },
-    Bookings: { label: "My bookings", icon: "ticket", mobile: "Bookings" },
-    Profile: { label: "Your profile", icon: "person", mobile: "Profile" },
-  };
+
+const labels: Record<
+  string,
+  { label: string; icon: string; mobile: string; subtitle?: string }
+> = {
+  Find: {
+    label: "Find a ride",
+    icon: "search",
+    mobile: "Find",
+    subtitle: "Search passenger routes",
+  },
+  Offer: {
+    label: "Offer a ride",
+    icon: "plus",
+    mobile: "Offer",
+    subtitle: "Share your empty seats",
+  },
+  Trips: {
+    label: "My trips",
+    icon: "car",
+    mobile: "Trips",
+    subtitle: "Driver route dashboard",
+  },
+  Bookings: {
+    label: "My bookings",
+    icon: "ticket",
+    mobile: "Bookings",
+    subtitle: "Passenger reservations",
+  },
+  Profile: {
+    label: "Profile & Safety",
+    icon: "person",
+    mobile: "Profile",
+    subtitle: "Driver ID & emergency contacts",
+  },
+};
+
 function Menu({
   state,
   navigation,
@@ -81,75 +119,99 @@ function Menu({
 }) {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
-  return (
-    <View
-      style={
-        wide
-          ? {
-              width: 232,
-              backgroundColor: "#F0F1E9",
-              padding: 24,
-              paddingTop: 40,
-              gap: 48,
-              borderRightColor: c.line,
-              borderRightWidth: 1,
-            }
-          : {
-              flexDirection: "row",
-              paddingBottom: Math.max(insets.bottom, 8),
-              paddingTop: 8,
-              backgroundColor: "white",
-              borderTopColor: c.line,
-              borderTopWidth: 1,
-            }
-      }
-    >
-      {wide && <Brand />}
-      {wide && (
-        <View style={{ gap: 4 }}>
-          {state.routes.map((r: any, i: number) => (
-            <NavItem
-              key={r.key}
-              route={r}
-              selected={state.index === i}
-              wide
-              navigation={navigation}
-            />
-          ))}
+
+  if (wide) {
+    return (
+      <View
+        style={{
+          width: 260,
+          backgroundColor: c.surface,
+          padding: 24,
+          paddingTop: 32,
+          borderRightColor: c.line,
+          borderRightWidth: 1,
+          justifyContent: "space-between",
+          ...shadows.sm,
+        }}
+      >
+        <View style={{ gap: 28 }}>
+          <Brand />
+
+          <View style={{ gap: 4 }}>
+            {state.routes.map((r: any, i: number) => (
+              <NavItem
+                key={r.key}
+                route={r}
+                selected={state.index === i}
+                wide
+                navigation={navigation}
+              />
+            ))}
+          </View>
         </View>
-      )}
-      {!wide &&
-        state.routes.map((r: any, i: number) => (
-          <NavItem
-            key={r.key}
-            route={r}
-            selected={state.index === i}
-            wide={false}
-            navigation={navigation}
-          />
-        ))}
-      {wide && (
-        <View style={{ flex: 1, justifyContent: "flex-end", gap: 24 }}>
+
+        <View style={{ gap: 12 }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate("Profile")}
-            style={[s.row, { gap: 12 }]}
+            style={({ hovered }: any) => [
+              s.row,
+              {
+                gap: 12,
+                padding: 10,
+                borderRadius: 12,
+                backgroundColor: hovered ? c.pale : c.bgSubtle,
+              },
+            ]}
           >
-            <Avatar name={user!.name} />
+            <Avatar name={user?.name || "User"} size={36} />
             <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={t["title-3"]}>
-                {user?.name.split(" ")[0]}
+              <Text numberOfLines={1} style={[t["title-3"], { fontSize: 14 }]}>
+                {user?.name}
               </Text>
-              <Text style={t["caption-5"]}>Your account ↗</Text>
+              <Text style={[t["caption-5"], { color: c.muted, fontSize: 11 }]}>
+                Profile & safety
+              </Text>
             </View>
           </Pressable>
         </View>
-      )}
+      </View>
+    );
+  }
+
+  // Mobile Bottom Navigation Bar
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        paddingBottom: Math.max(insets.bottom, 10),
+        paddingTop: 8,
+        backgroundColor: c.surface,
+        borderTopColor: c.line,
+        borderTopWidth: 1,
+        ...shadows.md,
+      }}
+    >
+      {state.routes.map((r: any, i: number) => (
+        <NavItem
+          key={r.key}
+          route={r}
+          selected={state.index === i}
+          wide={false}
+          navigation={navigation}
+        />
+      ))}
     </View>
   );
 }
+
 function NavItem({ route, selected, wide, navigation }: any) {
-  const item = labels[route.name];
+  const item = labels[route.name] || {
+    label: route.name,
+    icon: "route",
+    mobile: route.name,
+  };
+
   return (
     <Pressable
       accessibilityRole="tab"
@@ -164,107 +226,116 @@ function NavItem({ route, selected, wide, navigation }: any) {
       }}
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) =>
         wide
-          ? {
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-              paddingVertical: 12,
-              paddingHorizontal: 12,
-              borderRadius: 8,
-              backgroundColor: selected
-                ? c.green
-                : hovered
-                  ? "#E5E9DB"
-                  : "transparent",
-              opacity: pressed ? 0.8 : 1,
-            }
+          ? [
+              {
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                paddingVertical: 10,
+                paddingHorizontal: 12,
+                borderRadius: 10,
+                backgroundColor: selected
+                  ? c.green
+                  : hovered
+                    ? c.pale
+                    : "transparent",
+                opacity: pressed ? 0.85 : 1,
+              },
+              Platform.OS === "web"
+                ? ({
+                    transition: "all 0.15s ease",
+                    cursor: "pointer",
+                  } as any)
+                : {},
+            ]
           : {
               flex: 1,
               alignItems: "center",
-              paddingVertical: 8,
-              gap: 4,
+              paddingVertical: 4,
+              gap: 3,
               opacity: pressed ? 0.7 : 1,
             }
       }
     >
-      <Icon
-        name={item.icon}
-        color={selected ? (wide ? "#FFFFFF" : c.green) : c.muted}
-        size={20}
-      />
-      <Text
-        style={[
-          wide ? t["title-3"] : t["caption-5"],
-          {
-            color: selected ? (wide ? "#FFFFFF" : c.green) : c.muted,
-            fontWeight: selected ? "600" : "400",
-          },
-        ]}
-      >
-        {wide ? item.label : item.mobile}
-      </Text>
-      {wide && selected && (
+      {wide ? (
+        <>
+          <Icon
+            name={item.icon}
+            color={selected ? "#FFFFFF" : c.muted}
+            size={18}
+          />
+          <Text
+            style={[
+              t["title-3"],
+              {
+                color: selected ? "#FFFFFF" : c.inkSecondary,
+                fontWeight: selected ? "700" : "500",
+                fontSize: 14,
+              },
+            ]}
+          >
+            {item.label}
+          </Text>
+          {selected && (
+            <View
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 99,
+                backgroundColor: c.lime,
+                marginLeft: "auto",
+              }}
+            />
+          )}
+        </>
+      ) : (
         <View
           style={{
-            width: 5,
-            height: 5,
-            borderRadius: 9,
-            backgroundColor: c.lime,
-            marginLeft: "auto",
+            alignItems: "center",
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            borderRadius: 16,
+            backgroundColor: selected ? c.pale : "transparent",
+            gap: 2,
           }}
-        />
+        >
+          <Icon
+            name={item.icon}
+            color={selected ? c.green : c.muted}
+            size={20}
+          />
+          <Text
+            style={[
+              t["caption-5"],
+              {
+                color: selected ? c.green : c.muted,
+                fontWeight: selected ? "700" : "500",
+                fontSize: 11,
+              },
+            ]}
+          >
+            {item.mobile}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
 }
+
 function Main() {
-  const wide = useWindowDimensions().width > 950;
+  const { isDesktop } = useResponsive();
+
   return (
     <View style={{ flex: 1 }}>
-      {wide && (
-        <View
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 232,
-            right: 0,
-            zIndex: 5,
-            height: 72,
-            backgroundColor: "#FBFBF7",
-            borderBottomWidth: 1,
-            borderBottomColor: c.line,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingLeft: 40,
-            paddingRight: 40,
-          }}
-        >
-          <Text style={t["body-6"]}>Carpool</Text>
-          <View style={[s.row, { gap: 12 }]}>
-            <Text style={t["caption-5"]}>
-              {new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </Text>
-            <View style={{ height: 24, width: 1, backgroundColor: c.line }} />
-            <Text
-              style={[t["caption-3"], { letterSpacing: 0, color: c.green }]}
-            >
-              India · INR ₹
-            </Text>
-          </View>
-        </View>
-      )}
       <Tab.Navigator
-        tabBar={(props) => <Menu {...props} wide={wide} />}
+        tabBar={(props) => <Menu {...props} wide={isDesktop} />}
         screenOptions={{
           headerShown: false,
-          tabBarPosition: wide ? "left" : "bottom",
+          tabBarPosition: isDesktop ? "left" : "bottom",
           animation: "none",
-          sceneStyle: { backgroundColor: c.bg, paddingTop: wide ? 72 : 0 },
+          sceneStyle: {
+            backgroundColor: c.bg,
+          },
         }}
       >
         <Tab.Screen name="Find" component={FindStack} />
@@ -276,10 +347,12 @@ function Main() {
     </View>
   );
 }
+
 export default function RootNavigator() {
   const { user, loading } = useAuth();
   const insets = useSafeAreaInsets();
-  if (loading)
+
+  if (loading) {
     return (
       <View
         style={{
@@ -287,13 +360,18 @@ export default function RootNavigator() {
           backgroundColor: c.bg,
           flex: 1,
           justifyContent: "center",
-          gap: 32,
+          alignItems: "center",
+          gap: 24,
         }}
       >
         <Brand />
-        <Loading />
+        <View style={{ width: "100%", maxWidth: 400 }}>
+          <Loading />
+        </View>
       </View>
     );
+  }
+
   return (
     <View
       style={{

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Location } from "../types";
+import { colors as c } from "../theme";
+
 type Props = {
   points?: { lat: number; lng: number }[];
   pickup?: Location | null;
@@ -7,6 +9,7 @@ type Props = {
   onPick?: (p: Location) => void;
   hero?: boolean;
 };
+
 const demo = [
   { lat: 30.3398, lng: 76.3869 },
   { lat: 30.483, lng: 76.593 },
@@ -15,6 +18,7 @@ const demo = [
   { lat: 29.3909, lng: 76.9635 },
   { lat: 28.6139, lng: 77.209 },
 ];
+
 const merc = (p: { lat: number; lng: number }, z: number) => {
   const scale = 256 * 2 ** z;
   return {
@@ -24,6 +28,7 @@ const merc = (p: { lat: number; lng: number }, z: number) => {
       scale,
   };
 };
+
 export default function RouteMap({
   points = [],
   pickup,
@@ -37,6 +42,7 @@ export default function RouteMap({
     : pickup && dropoff
       ? [pickup, dropoff]
       : demo;
+
   const view = (() => {
     const coords = [
       ...all,
@@ -54,15 +60,18 @@ export default function RouteMap({
     const center = merc({ lat, lng }, z);
     return { z, center };
   })();
+
   const { z, center } = view;
   const width = 700,
     height = 560;
   const ox = center.x - width / 2,
     oy = center.y - height / 2;
+
   const pos = (p: { lat: number; lng: number }) => {
     const v = merc(p, z);
     return { x: v.x - ox, y: v.y - oy };
   };
+
   const hasRoute =
     !onPick && (points.length > 1 || !!(pickup && dropoff) || hero);
   const path = all
@@ -71,6 +80,7 @@ export default function RouteMap({
       return `${v.x},${v.y}`;
     })
     .join(" ");
+
   const tiles = [];
   for (let x = Math.floor(ox / 256); x <= Math.floor((ox + width) / 256); x++)
     for (
@@ -79,10 +89,12 @@ export default function RouteMap({
       y++
     )
       tiles.push({ x, y });
+
   const start = pickup || all[0],
     end = dropoff || all[all.length - 1];
   const a = pos(start),
     b = pos(end);
+
   return (
     <div
       style={{
@@ -92,7 +104,7 @@ export default function RouteMap({
         position: "relative",
         overflow: "hidden",
         borderRadius: 16,
-        background: "#E8ECDF",
+        background: "#F1F5F9",
         fontFamily: "Manrope,system-ui,sans-serif",
       }}
     >
@@ -127,16 +139,12 @@ export default function RouteMap({
         }}
       >
         <defs>
-          <filter id="map-tone">
-            <feColorMatrix type="saturate" values="0.15" />
-            <feComponentTransfer>
-              <feFuncR type="linear" slope=".83" intercept=".11" />
-              <feFuncG type="linear" slope=".87" intercept=".1" />
-              <feFuncB type="linear" slope=".78" intercept=".12" />
-            </feComponentTransfer>
+          <filter id="clean-map">
+            <feColorMatrix type="saturate" values="0.45" />
           </filter>
         </defs>
-        <g filter="url(#map-tone)" opacity=".8">
+
+        <g filter="url(#clean-map)" opacity=".92">
           {tiles.map((t) => (
             <image
               key={`${z}-${t.x}-${t.y}`}
@@ -148,22 +156,28 @@ export default function RouteMap({
             />
           ))}
         </g>
+
+        {/* Route casing and line */}
         <polyline
-          opacity={hasRoute ? 1 : 0}
+          opacity={hasRoute ? 0.9 : 0}
           points={path}
           fill="none"
           stroke="white"
-          strokeWidth="10"
+          strokeWidth="9"
           strokeLinejoin="round"
+          strokeLinecap="round"
         />
         <polyline
           opacity={hasRoute ? 1 : 0}
           points={path}
           fill="none"
-          stroke="#315C43"
-          strokeWidth="4"
+          stroke={c.green}
+          strokeWidth="4.5"
           strokeLinejoin="round"
+          strokeLinecap="round"
         />
+
+        {/* Intermediate waypoint dots */}
         {(hasRoute ? all.slice(1, -1) : []).map((p, i) => {
           const v = pos(p);
           return (
@@ -171,23 +185,25 @@ export default function RouteMap({
               key={i}
               cx={v.x}
               cy={v.y}
-              r="4"
+              r="4.5"
               fill="white"
-              stroke="#315C43"
-              strokeWidth="2"
+              stroke={c.green}
+              strokeWidth="2.5"
             />
           );
         })}
+
+        {/* Origin and Destination Pin Markers */}
         {[
           {
             p: a,
-            label: pickup?.label.split(",")[0] || (hero ? "Patiala" : "Start"),
+            label: pickup?.label.split(",")[0] || (hero ? "Patiala" : "Pickup"),
             show: hasRoute || !!pickup,
             first: true,
           },
           {
             p: b,
-            label: dropoff?.label.split(",")[0] || (hero ? "Delhi" : "Finish"),
+            label: dropoff?.label.split(",")[0] || (hero ? "Delhi" : "Dropoff"),
             show: hasRoute || !!dropoff,
             first: false,
           },
@@ -195,43 +211,62 @@ export default function RouteMap({
           .filter((marker) => marker.show)
           .map(({ p, label, first }, i) => (
             <g key={i}>
-              <circle cx={p.x} cy={p.y} r="14" fill="#315C43" opacity=".15" />
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r="16"
+                fill={first ? c.green : c.amber}
+                opacity=".18"
+              />
               <circle
                 cx={p.x}
                 cy={p.y}
                 r="7"
-                fill={first ? "#315C43" : "#D8EDAE"}
+                fill={first ? c.green : c.amber}
                 stroke="white"
-                strokeWidth="3"
+                strokeWidth="2.5"
               />
               <rect
-                x={p.x + 18}
-                y={p.y - 17}
-                width={Math.max(64, label.length * 8 + 24)}
-                height="34"
+                x={p.x + 16}
+                y={p.y - 16}
+                width={Math.max(64, label.length * 8 + 22)}
+                height="32"
                 rx="8"
                 fill="white"
+                stroke={c.line}
+                strokeWidth="1"
+                style={{
+                  filter: "drop-shadow(0 2px 4px rgba(15,23,42,0.12))",
+                }}
+              />
+              <circle
+                cx={p.x + 26}
+                cy={p.y}
+                r="3.5"
+                fill={first ? c.green : c.amber}
               />
               <text
-                x={p.x + 30}
-                y={p.y + 5}
-                fill="#252D28"
-                fontSize="13"
-                fontWeight="600"
+                x={p.x + 36}
+                y={p.y + 4}
+                fill={c.ink}
+                fontSize="12"
+                fontWeight="700"
               >
                 {label}
               </text>
             </g>
           ))}
       </svg>
+
+      {/* Modern Zoom Controls */}
       <div
         style={{
           position: "absolute",
           right: 16,
-          top: 24,
+          top: 16,
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: 6,
         }}
       >
         {[1, -1].map((n) => (
@@ -240,35 +275,43 @@ export default function RouteMap({
             aria-label={n > 0 ? "Zoom in" : "Zoom out"}
             onClick={() => setAdjust((v) => Math.max(-2, Math.min(3, v + n)))}
             style={{
-              height: 32,
-              width: 32,
-              border: "1px solid #E2E6DC",
+              height: 34,
+              width: 34,
+              border: `1px solid ${c.line}`,
               borderRadius: 8,
               background: "white",
               fontSize: 18,
-              color: "#315C43",
+              fontWeight: "600",
+              color: c.ink,
               cursor: "pointer",
+              boxShadow: "0 1px 3px rgba(15,23,42,0.08)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             {n > 0 ? "+" : "−"}
           </button>
         ))}
       </div>
+
       <a
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noreferrer"
         style={{
           position: "absolute",
-          bottom: 4,
+          bottom: 6,
           right: 8,
           fontSize: 10,
-          color: "#56654D",
-          background: "#FFFFFFCC",
-          padding: "2px 4px",
+          color: c.muted,
+          background: "rgba(255,255,255,0.85)",
+          padding: "2px 6px",
+          borderRadius: 4,
+          textDecoration: "none",
         }}
       >
-        © OpenStreetMap contributors
+        © OpenStreetMap
       </a>
     </div>
   );

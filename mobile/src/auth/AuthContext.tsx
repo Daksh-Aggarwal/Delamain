@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { User } from "../types";
+import { User, Gender } from "../types";
 import { api } from "../api/endpoints";
 import { configureAuth } from "../api/client";
-const key = "ridealong-token";
+const key = "blahblah-token";
 // Web sessions live only in memory; native credentials use OS-backed secure storage.
 const storage = {
   get: () =>
@@ -29,8 +29,10 @@ type Auth = {
     email: string,
     password: string,
     phone?: string,
+    gender?: Gender,
   ) => Promise<void>;
   logout: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 const Context = createContext<Auth>(null!);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -71,8 +73,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         logout,
+        refresh: async () => setUser(await api.me()),
         login: async (e, p) => save(await api.login(e, p)),
-        register: async (n, e, p, ph) => save(await api.register(n, e, p, ph)),
+        register: async (n, e, p, ph, g) =>
+          save(await api.register(n, e, p, ph, g)),
       }}
     >
       {children}

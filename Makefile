@@ -1,10 +1,12 @@
-.PHONY: db backend mobile web check smoke
+.PHONY: db backend start mobile web check smoke
 
 db:
 	docker compose up -d --wait
 
+start: backend
+
 backend:
-	cd backend && ./mvnw spring-boot:run
+	./scripts/run-backend.sh
 
 mobile:
 	cd mobile && npm start

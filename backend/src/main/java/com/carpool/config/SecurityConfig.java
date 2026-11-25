@@ -30,7 +30,7 @@ public class SecurityConfig {
             a ->
                 a.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**")
                     .permitAll()
-                    .requestMatchers("/api/auth/**")
+                    .requestMatchers("/api/auth/**", "/api/trips/*/share")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
@@ -58,11 +58,17 @@ public class SecurityConfig {
 
   @Bean
   CorsConfigurationSource corsConfigurationSource(@Value("${app.cors-origins}") String origins) {
-    CorsConfiguration c = new CorsConfiguration();
-    c.setAllowedOrigins(Arrays.asList(origins.split(",")));
-    c.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
-    c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-    UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource();
+    var c = new CorsConfiguration();
+    if ("*".equals(origins.trim())) {
+      c.setAllowedOrigins(List.of("*"));
+    } else {
+      c.setAllowedOriginPatterns(List.of(origins.split(",")));
+    }
+    c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+    c.setAllowedHeaders(List.of("*"));
+    c.setExposedHeaders(List.of("Authorization"));
+    c.setAllowCredentials(false);
+    var s = new UrlBasedCorsConfigurationSource();
     s.registerCorsConfiguration("/**", c);
     return s;
   }

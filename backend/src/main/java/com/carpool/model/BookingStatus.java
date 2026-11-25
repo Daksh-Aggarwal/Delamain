@@ -4,5 +4,6 @@ public enum BookingStatus {
   PENDING,
   ACCEPTED,
   REJECTED,
-  CANCELLED
+  CANCELLED,
+  COMPLETED
 }

@@ -16,12 +16,14 @@ class BookingCapacityTest {
   void acceptanceRechecksCapacityAfterLock() {
     BookingDao bookings = mock(BookingDao.class);
     TripDao trips = mock(TripDao.class);
-    var service = new BookingService(bookings, trips, mock(MatchingService.class));
+    UserDao users = mock(UserDao.class);
+    var service = new BookingService(bookings, trips, users, mock(MatchingService.class));
     var trip =
         new Trip(
             1,
             10,
             "Driver",
+            true,
             "A",
             "B",
             LocalDateTime.now().plusDays(1),

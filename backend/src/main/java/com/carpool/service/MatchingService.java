@@ -17,6 +17,8 @@ public class MatchingService {
   private final TripDao trips;
   private final TripPointDao points;
   private final BookingDao bookings;
+  private final UserDao users;
+  private final ReviewDao reviews;
   private final double tolerance, minSegment;
   private static final Logger log = LoggerFactory.getLogger(MatchingService.class);
 
@@ -24,11 +26,15 @@ public class MatchingService {
       TripDao t,
       TripPointDao p,
       BookingDao b,
+      UserDao u,
+      ReviewDao r,
       @Value("${match.tolerance-meters}") double tolerance,
       @Value("${match.min-segment-meters}") double min) {
     trips = t;
     points = p;
     bookings = b;
+    users = u;
+    reviews = r;
     this.tolerance = tolerance;
     minSegment = min;
   }
@@ -47,9 +53,23 @@ public class MatchingService {
         t.totalPrice()
             .multiply(BigDecimal.valueOf((d.progress() - p.progress()) / t.routeLengthM()))
             .setScale(2, RoundingMode.HALF_UP);
+    double driverRating = reviews.getAverageRating(t.driverId());
+    int driverReviewCount = reviews.countReviews(t.driverId());
+    double co2 =
+        Math.round(((d.progress() - p.progress()) / 1000.0) * seats * 0.12 * 100.0) / 100.0;
     return Optional.of(
         new TripMatch(
-            t, t.driverName(), p.progress(), d.progress(), p.offset(), d.offset(), fare, left));
+            t,
+            t.driverName(),
+            p.progress(),
+            d.progress(),
+            p.offset(),
+            d.offset(),
+            fare,
+            left,
+            driverRating,
+            driverReviewCount,
+            co2));
   }
 
   public TripMatch require(Trip t, Point p, Point d, int seats) {
@@ -63,7 +83,11 @@ public class MatchingService {
   }
 
   public List<TripMatch> search(long user, Search r) {
+    var searcher = users.findById(user).orElse(null);
+    boolean isMale = searcher != null && searcher.gender() == Gender.MALE;
+
     return trips.search(r.date(), user).stream()
+        .filter(t -> !t.womenOnly() || !isMale)
         .map(t -> match(t, r.pickup(), r.dropoff(), r.seats()))
         .flatMap(Optional::stream)
         .sorted(

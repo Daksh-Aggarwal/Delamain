@@ -18,4 +18,10 @@ public interface BookingDao {
   void status(long id, BookingStatus status);
 
   void cancelTrip(long trip);
+
+  void completeAcceptedForTrip(long trip);
+
+  double calculateEcoSavingsKg(long userId);
+
+  int countCompletedRides(long userId);
 }

@@ -30,4 +30,10 @@ public class AuthController {
   public UserView me(@AuthenticationPrincipal Long user) {
     return auth.me(user);
   }
+
+  @PutMapping("/me/gender")
+  public UserView updateGender(
+      @AuthenticationPrincipal Long user, @Valid @RequestBody UpdateGender r) {
+    return auth.updateGender(user, r.gender());
+  }
 }

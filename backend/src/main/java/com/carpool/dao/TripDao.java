@@ -17,4 +17,6 @@ public interface TripDao {
   long create(long driver, CreateTrip request, double length);
 
   void cancel(long id);
+
+  void updateStatus(long id, TripStatus status);
 }

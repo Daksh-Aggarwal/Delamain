@@ -39,6 +39,21 @@ public class TripController {
     return trips.cancel(u, id);
   }
 
+  @PostMapping("/{id}/start")
+  public TripDetail startTrip(@AuthenticationPrincipal Long u, @PathVariable long id) {
+    return trips.startTrip(u, id);
+  }
+
+  @PostMapping("/{id}/complete")
+  public TripDetail completeTrip(@AuthenticationPrincipal Long u, @PathVariable long id) {
+    return trips.completeTrip(u, id);
+  }
+
+  @GetMapping("/{id}/share")
+  public ShareTripView shareTrip(@PathVariable long id) {
+    return trips.share(id);
+  }
+
   @PostMapping("/search")
   public List<TripMatch> search(@AuthenticationPrincipal Long u, @Valid @RequestBody Search r) {
     return matching.search(u, r);

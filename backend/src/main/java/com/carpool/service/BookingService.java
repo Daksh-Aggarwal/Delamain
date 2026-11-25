@@ -16,12 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class BookingService {
   private final BookingDao bookings;
   private final TripDao trips;
+  private final UserDao users;
   private final MatchingService matching;
   private static final Logger log = LoggerFactory.getLogger(BookingService.class);
 
-  public BookingService(BookingDao b, TripDao t, MatchingService m) {
+  public BookingService(BookingDao b, TripDao t, UserDao u, MatchingService m) {
     bookings = b;
     trips = t;
+    users = u;
     matching = m;
   }
 
@@ -49,6 +51,17 @@ public class BookingService {
   public Booking create(long user, long id, RequestBooking r) {
     var t = lock(id);
     if (t.driverId() == user) throw new ForbiddenException("You cannot book your own trip");
+    if (t.status() != TripStatus.OPEN)
+      throw new ConflictException("This trip is no longer open for new bookings");
+
+    if (t.womenOnly()) {
+      var rider =
+          users.findById(user).orElseThrow(() -> new NotFoundException("Rider account not found"));
+      if (rider.gender() == Gender.MALE) {
+        throw new ForbiddenException("This is a women-only ride");
+      }
+    }
+
     if (bookings.findByTrip(id).stream()
         .anyMatch(
             b ->

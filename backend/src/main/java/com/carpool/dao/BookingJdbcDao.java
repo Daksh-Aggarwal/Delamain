@@ -77,4 +77,43 @@ public class BookingJdbcDao extends BaseJdbcDao implements BookingDao {
             + " ('PENDING','ACCEPTED')",
         t);
   }
+
+  public void completeAcceptedForTrip(long t) {
+    jdbc.update("UPDATE bookings SET status='COMPLETED' WHERE trip_id=? AND status='ACCEPTED'", t);
+  }
+
+  public double calculateEcoSavingsKg(long userId) {
+    // Rider savings: 0.12 kg CO2 per km per seat
+    Double riderKg =
+        jdbc.queryForObject(
+            "SELECT COALESCE(SUM((dropoff_progress_m - pickup_progress_m) / 1000.0 * seats * 0.12), 0.0) "
+                + "FROM bookings WHERE rider_id=? AND status IN ('ACCEPTED', 'COMPLETED')",
+            Double.class,
+            userId);
+
+    // Driver savings: passengers transported * distance * 0.12 kg CO2/km
+    Double driverKg =
+        jdbc.queryForObject(
+            "SELECT COALESCE(SUM((b.dropoff_progress_m - b.pickup_progress_m) / 1000.0 * b.seats * 0.12), 0.0) "
+                + "FROM bookings b JOIN trips t ON t.id=b.trip_id WHERE t.driver_id=? AND b.status IN ('ACCEPTED', 'COMPLETED')",
+            Double.class,
+            userId);
+
+    double total = (riderKg != null ? riderKg : 0.0) + (driverKg != null ? driverKg : 0.0);
+    return Math.round(total * 100.0) / 100.0;
+  }
+
+  public int countCompletedRides(long userId) {
+    Integer asRider =
+        jdbc.queryForObject(
+            "SELECT COUNT(*) FROM bookings WHERE rider_id=? AND status='COMPLETED'",
+            Integer.class,
+            userId);
+    Integer asDriver =
+        jdbc.queryForObject(
+            "SELECT COUNT(*) FROM trips WHERE driver_id=? AND status='COMPLETED'",
+            Integer.class,
+            userId);
+    return (asRider != null ? asRider : 0) + (asDriver != null ? asDriver : 0);
+  }
 }

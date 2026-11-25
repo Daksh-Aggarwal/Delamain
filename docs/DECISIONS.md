@@ -22,3 +22,9 @@ Agents: append one line per non-obvious choice you make (date, decision, reason)
 - 2026-11-03: Standard Expo ESLint tooling is development-only; the lint script invokes ESLint directly because the Expo CLI mis-detected the installed ESLint version.
 
 - 2026-11-03: Rebranded the app to Blah Blah and removed decorative slogans, repeated promotional panels, and map overlays. Existing demo email addresses and native credential-storage keys remain compatible.
+- 2026-11-25: Added Trip Lifecycle (OPEN -> EN_ROUTE -> COMPLETED); completing a trip marks accepted bookings COMPLETED and unlocks reviews.
+- 2026-11-25: Added Peer Reviews and Ratings system with JDBC DAO storing 1-5 ratings and comments; prevents self-reviews and duplicates.
+- 2026-11-25: Added Women-only ("Ladies Only") rides; enforced at trip creation (female drivers only), search filtering, and booking authorization.
+- 2026-11-25: Added vehicle details (model, plate, luggage capacity) and amenity tags (AC, music, no smoking, pets) to trips and offer ride flow.
+- 2026-11-25: Added Carbon Footprint (Eco Savings) calculation based on segment kilometers * seats * 0.12 kg CO2/km across driver and rider histories.
+- 2026-11-25: Added Live Trip Sharing endpoint (/api/trips/{id}/share) and client share integration for passengers and drivers.

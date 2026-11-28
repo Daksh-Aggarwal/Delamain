@@ -7,11 +7,11 @@ import RootNavigator from "./src/navigation/RootNavigator";
 export default function App() {
   useEffect(() => {
     if (Platform.OS !== "web") return;
-    document.title = "Blah Blah | Carpool";
+    document.title = "Delamain | Carpool";
     const meta = document.createElement("meta");
     meta.name = "description";
     meta.content =
-      "Find a ride or share your spare seats. Carpool along your route with Blah Blah.";
+      "Find a ride or share your spare seats. Carpool along your route with Delamain.";
     document.head.appendChild(meta);
     const fonts = document.createElement("link");
     fonts.rel = "stylesheet";

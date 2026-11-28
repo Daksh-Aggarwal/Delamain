@@ -95,7 +95,7 @@ export default function TripRequestsScreen({ navigation, route }: any) {
       if (Platform.OS === "web") {
         if (navigator.share) {
           await navigator.share({
-            title: "Blah Blah Carpool",
+            title: "Delamain Carpool",
             text: data.shareText,
           });
         } else {

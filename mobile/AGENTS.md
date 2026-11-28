@@ -1,4 +1,4 @@
-## Blah Blah project requirements
+## Delamain project requirements
 
 Read `../docs/PROJECT.md`, `../docs/BACKEND.md`, and `../docs/MOBILE.md` first. Those user-supplied requirements take precedence over the generic template notes below. This app uses **plain React Navigation, not Expo Router**, and the product dependency list is fixed. Run `npm run lint` and `npm run typecheck`; the lint script calls ESLint directly.
 

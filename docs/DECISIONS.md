@@ -21,7 +21,7 @@ Agents: append one line per non-obvious choice you make (date, decision, reason)
 - 2026-11-03: Plain React Navigation follows the user-supplied MOBILE.md over the generic Expo Router recommendation in the generated mobile/AGENTS.md.
 - 2026-11-03: Standard Expo ESLint tooling is development-only; the lint script invokes ESLint directly because the Expo CLI mis-detected the installed ESLint version.
 
-- 2026-11-03: Rebranded the app to Blah Blah and removed decorative slogans, repeated promotional panels, and map overlays. Existing demo email addresses and native credential-storage keys remain compatible.
+- 2026-11-03: Rebranded the app to Delamain and removed decorative slogans, repeated promotional panels, and map overlays. Existing demo email addresses and native credential-storage keys remain compatible.
 - 2026-11-25: Added Trip Lifecycle (OPEN -> EN_ROUTE -> COMPLETED); completing a trip marks accepted bookings COMPLETED and unlocks reviews.
 - 2026-11-25: Added Peer Reviews and Ratings system with JDBC DAO storing 1-5 ratings and comments; prevents self-reviews and duplicates.
 - 2026-11-25: Added Women-only ("Ladies Only") rides; enforced at trip creation (female drivers only), search filtering, and booking authorization.

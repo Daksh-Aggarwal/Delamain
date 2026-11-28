@@ -49,7 +49,7 @@ export default function TripDetailScreen({ navigation, route }: any) {
       if (Platform.OS === "web") {
         if (navigator.share) {
           await navigator.share({
-            title: "Blah Blah Carpool",
+            title: "Delamain Carpool",
             text: data.shareText,
           });
         } else {
@@ -214,8 +214,8 @@ export default function TripDetailScreen({ navigation, route }: any) {
                       detail.trip.luggageCapacity === "NO_LUGGAGE"
                         ? "No luggage"
                         : detail.trip.luggageCapacity === "LARGE"
-                        ? "Large luggage"
-                        : "Small bag"
+                          ? "Large luggage"
+                          : "Small bag"
                     }
                     icon="luggage"
                   />

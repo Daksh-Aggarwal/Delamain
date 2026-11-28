@@ -225,7 +225,7 @@ export function Brand({
               { fontWeight: "800", letterSpacing: -0.6, color: c.ink },
             ]}
           >
-            Blah Blah
+            Delamain
           </Text>
           {subtitle ? (
             <Text
@@ -298,30 +298,30 @@ export function Button({
         hovered?: boolean;
         pressed: boolean;
       }) => [
-        {
-          minHeight: height,
-          paddingVertical: 8,
-          paddingHorizontal: paddingH,
-          borderRadius: 10,
-          backgroundColor: bg,
-          flexDirection: "row",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 10,
-          opacity: disabled ? 0.45 : pressed ? 0.8 : hovered ? 0.92 : 1,
-          transform: [{ scale: pressed ? 0.985 : 1 }],
-          borderWidth: secondary ? 1 : 0,
-          borderColor: danger ? "#FECACA" : secondary ? "#D1FAE5" : "transparent",
-          ...(!secondary && !danger && !disabled ? shadows.sm : {}),
-        },
-        Platform.OS === "web"
-          ? ({
+          {
+            minHeight: height,
+            paddingVertical: 8,
+            paddingHorizontal: paddingH,
+            borderRadius: 10,
+            backgroundColor: bg,
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 10,
+            opacity: disabled ? 0.45 : pressed ? 0.8 : hovered ? 0.92 : 1,
+            transform: [{ scale: pressed ? 0.985 : 1 }],
+            borderWidth: secondary ? 1 : 0,
+            borderColor: danger ? "#FECACA" : secondary ? "#D1FAE5" : "transparent",
+            ...(!secondary && !danger && !disabled ? shadows.sm : {}),
+          },
+          Platform.OS === "web"
+            ? ({
               transition: "all 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
               cursor: disabled ? "not-allowed" : "pointer",
             } as any)
-          : {},
-        style,
-      ]}
+            : {},
+          style,
+        ]}
     >
       {loading ? (
         <ActivityIndicator

@@ -115,7 +115,7 @@ export default function SosModal({
         ? `https://maps.google.com/?q=${alert.lat},${alert.lng}`
         : "Location unavailable";
     const lines = [
-      "SOS EMERGENCY ALERT (Blah Blah)",
+      "SOS EMERGENCY ALERT (Delamain)",
       routeLabel ? `Ride: ${routeLabel}` : null,
       driverName ? `Driver: ${driverName}` : null,
       `Location: ${mapLink}`,

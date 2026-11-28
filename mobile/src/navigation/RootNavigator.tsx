@@ -227,34 +227,34 @@ function NavItem({ route, selected, wide, navigation }: any) {
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) =>
         wide
           ? [
-              {
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                paddingVertical: 10,
-                paddingHorizontal: 12,
-                borderRadius: 10,
-                backgroundColor: selected
-                  ? c.green
-                  : hovered
-                    ? c.pale
-                    : "transparent",
-                opacity: pressed ? 0.85 : 1,
-              },
-              Platform.OS === "web"
-                ? ({
-                    transition: "all 0.15s ease",
-                    cursor: "pointer",
-                  } as any)
-                : {},
-            ]
-          : {
-              flex: 1,
+            {
+              flexDirection: "row",
               alignItems: "center",
-              paddingVertical: 4,
-              gap: 3,
-              opacity: pressed ? 0.7 : 1,
-            }
+              gap: 12,
+              paddingVertical: 10,
+              paddingHorizontal: 12,
+              borderRadius: 10,
+              backgroundColor: selected
+                ? c.green
+                : hovered
+                  ? c.pale
+                  : "transparent",
+              opacity: pressed ? 0.85 : 1,
+            },
+            Platform.OS === "web"
+              ? ({
+                transition: "all 0.15s ease",
+                cursor: "pointer",
+              } as any)
+              : {},
+          ]
+          : {
+            flex: 1,
+            alignItems: "center",
+            paddingVertical: 4,
+            gap: 3,
+            opacity: pressed ? 0.7 : 1,
+          }
       }
     >
       {wide ? (
@@ -384,7 +384,7 @@ export default function RootNavigator() {
         theme={theme}
         documentTitle={{
           formatter: (options, route) =>
-            `${options?.title ?? route?.name ?? "Journey"} · Blah Blah`,
+            `${options?.title ?? route?.name ?? "Journey"} · Delamain`,
         }}
       >
         {user ? (

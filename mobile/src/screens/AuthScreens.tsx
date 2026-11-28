@@ -44,7 +44,7 @@ export function AuthScreen({ navigation, route }: any) {
     ) {
       setError(
         "Enter a valid email, a password with at least 8 characters" +
-          (register ? ", and your name." : "."),
+        (register ? ", and your name." : "."),
       );
       return;
     }
@@ -113,7 +113,7 @@ export function AuthScreen({ navigation, route }: any) {
                       { color: c.muted, fontSize: 16, lineHeight: 24 },
                     ]}
                   >
-                    Blah Blah matches drivers with spare seats to passengers heading in the same direction.
+                    Delamain matches drivers with spare seats to passengers heading in the same direction.
                   </Text>
 
                   <View
@@ -203,7 +203,7 @@ export function AuthScreen({ navigation, route }: any) {
                         borderRadius: 8,
                         alignItems: "center",
                         backgroundColor: !register ? c.surface : "transparent",
-                        ...( !register ? shadows.sm : {} ),
+                        ...(!register ? shadows.sm : {}),
                       },
                       Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {},
                     ]}
@@ -235,7 +235,7 @@ export function AuthScreen({ navigation, route }: any) {
                         borderRadius: 8,
                         alignItems: "center",
                         backgroundColor: register ? c.surface : "transparent",
-                        ...( register ? shadows.sm : {} ),
+                        ...(register ? shadows.sm : {}),
                       },
                       Platform.OS === "web" ? ({ cursor: "pointer" } as any) : {},
                     ]}
@@ -331,8 +331,8 @@ export function AuthScreen({ navigation, route }: any) {
                               {g === "FEMALE"
                                 ? "Female"
                                 : g === "MALE"
-                                ? "Male"
-                                : "Other"}
+                                  ? "Male"
+                                  : "Other"}
                             </Text>
                           </Pressable>
                         );
@@ -349,7 +349,7 @@ export function AuthScreen({ navigation, route }: any) {
                   icon="arrow"
                   size="lg"
                 >
-                  {register ? "Create your account" : "Sign in to Blah Blah"}
+                  {register ? "Create your account" : "Sign in to Delamain"}
                 </Button>
 
                 {!register && (

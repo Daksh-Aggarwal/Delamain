@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { User, Gender } from "../types";
@@ -43,6 +49,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     await storage.clear();
   };
+  const refresh = useCallback(async () => {
+    setUser(await api.me());
+  }, []);
   const save = async (auth: { token: string; user: User }) => {
     await storage.set(auth.token);
     configureAuth(auth.token, () => {
@@ -73,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         logout,
-        refresh: async () => setUser(await api.me()),
+        refresh,
         login: async (e, p) => save(await api.login(e, p)),
         register: async (n, e, p, ph, g) =>
           save(await api.register(n, e, p, ph, g)),

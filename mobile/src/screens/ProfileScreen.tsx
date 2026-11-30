@@ -86,14 +86,15 @@ export default function ProfileScreen() {
   const [sosVisible, setSosVisible] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
 
+  const userId = user?.id;
   const loadSafety = useCallback(async () => {
     try {
       const [status, list, userRev] = await Promise.all([
         api.driverVerificationStatus(),
         api.emergencyContacts(),
-        user
+        userId
           ? api
-              .userReviews(user.id)
+              .userReviews(userId)
               .catch(() => ({
                 averageRating: 0,
                 totalReviews: 0,
@@ -111,12 +112,13 @@ export default function ProfileScreen() {
     } catch {
       // Ignore transient load errors on focus; actions surface their own errors.
     }
-  }, [user]);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
       void loadSafety();
-    }, [loadSafety]),
+      void refresh().catch(() => {});
+    }, [loadSafety, refresh]),
   );
 
   const selectedDoc = DOC_OPTIONS.find((d) => d.type === docType)!;

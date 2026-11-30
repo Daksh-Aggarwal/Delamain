@@ -87,7 +87,7 @@ public class BookingJdbcDao extends BaseJdbcDao implements BookingDao {
     Double riderKg =
         jdbc.queryForObject(
             "SELECT COALESCE(SUM((dropoff_progress_m - pickup_progress_m) / 1000.0 * seats * 0.12), 0.0) "
-                + "FROM bookings WHERE rider_id=? AND status IN ('ACCEPTED', 'COMPLETED')",
+                + "FROM bookings WHERE rider_id=? AND status='COMPLETED'",
             Double.class,
             userId);
 
@@ -95,7 +95,7 @@ public class BookingJdbcDao extends BaseJdbcDao implements BookingDao {
     Double driverKg =
         jdbc.queryForObject(
             "SELECT COALESCE(SUM((b.dropoff_progress_m - b.pickup_progress_m) / 1000.0 * b.seats * 0.12), 0.0) "
-                + "FROM bookings b JOIN trips t ON t.id=b.trip_id WHERE t.driver_id=? AND b.status IN ('ACCEPTED', 'COMPLETED')",
+                + "FROM bookings b JOIN trips t ON t.id=b.trip_id WHERE t.driver_id=? AND b.status='COMPLETED'",
             Double.class,
             userId);
 

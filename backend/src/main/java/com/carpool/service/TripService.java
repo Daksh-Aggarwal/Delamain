@@ -7,6 +7,7 @@ import com.carpool.model.*;
 import com.carpool.util.GeoUtil;
 import java.util.*;
 import org.slf4j.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +18,23 @@ public class TripService {
   private final BookingDao bookings;
   private final UserDao users;
   private final ReviewDao reviews;
+  private final RoutingService routing;
   private static final Logger log = LoggerFactory.getLogger(TripService.class);
 
   public TripService(
       TripDao t, TripPointDao p, BookingDao b, UserDao u, ReviewDao r) {
+    this(t, p, b, u, r, null);
+  }
+
+  @Autowired
+  public TripService(
+      TripDao t, TripPointDao p, BookingDao b, UserDao u, ReviewDao r, RoutingService routing) {
     trips = t;
     points = p;
     bookings = b;
     users = u;
     reviews = r;
+    this.routing = routing;
   }
 
   public Trip get(long id) {
@@ -68,20 +77,21 @@ public class TripService {
         throw new BadRequestException("Only women drivers can create women-only rides");
       }
     }
+    List<Point> routePoints = routing != null ? routing.route(r.points()) : r.points();
     double length = 0;
     List<Double> distances = new ArrayList<>();
     distances.add(0.0);
-    for (int i = 1; i < r.points().size(); i++) {
-      var a = r.points().get(i - 1);
-      var b = r.points().get(i);
+    for (int i = 1; i < routePoints.size(); i++) {
+      var a = routePoints.get(i - 1);
+      var b = routePoints.get(i);
       length += GeoUtil.haversine(a.lat(), a.lng(), b.lat(), b.lng());
       distances.add(length);
     }
     if (length < 500)
       throw new BadRequestException("Choose a route at least 500 metres long");
     long id = trips.create(user, r, length);
-    for (int i = 0; i < r.points().size(); i++) {
-      var p = r.points().get(i);
+    for (int i = 0; i < routePoints.size(); i++) {
+      var p = routePoints.get(i);
       points.create(id, i, p.lat(), p.lng(), distances.get(i));
     }
     log.info("Trip created id={} driver={} womenOnly={}", id, user, r.womenOnly());

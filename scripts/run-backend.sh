@@ -20,17 +20,27 @@ else
 fi
 
 MYSQL_DIR="$HOME/.mysql_carpool"
+MYSQL_LOG="$MYSQL_DIR/mysqld.log"
 STARTED_MYSQL=false
+MYSQL_PID=""
 
 cleanup() {
+  local exit_code=$?
+  trap - INT TERM EXIT
   echo ""
   echo "Shutting down backend and database..."
-  if [ "$STARTED_MYSQL" = true ]; then
+  if [ "$STARTED_MYSQL" = true ] && [ -n "$MYSQL_PID" ] && kill -0 "$MYSQL_PID" 2>/dev/null; then
     if [ -x "/usr/local/mysql/bin/mysqladmin" ]; then
-      /usr/local/mysql/bin/mysqladmin -u root -proot shutdown 2>/dev/null || true
+      /usr/local/mysql/bin/mysqladmin -u root -proot shutdown 2>/dev/null || kill "$MYSQL_PID" 2>/dev/null || true
+    else
+      kill "$MYSQL_PID" 2>/dev/null || true
     fi
+    for _ in {1..20}; do
+      kill -0 "$MYSQL_PID" 2>/dev/null || break
+      sleep 0.25
+    done
   fi
-  exit 0
+  exit "$exit_code"
 }
 
 trap cleanup INT TERM EXIT
@@ -47,26 +57,45 @@ else
     echo "Starting local MySQL service..."
     mkdir -p "$MYSQL_DIR"
     rm -f "$MYSQL_DIR"/*.pid 2>/dev/null || true
+    # Recover from unclean shutdown where InnoDB leaves undo_*_trunc.log alongside undo_00*
+    if ls "$MYSQL_DIR"/undo_*_trunc.log >/dev/null 2>&1; then
+      rm -f "$MYSQL_DIR"/undo_00*
+    fi
     /usr/local/mysql/bin/mysqld \
       --no-defaults \
       --datadir="$MYSQL_DIR" \
       --basedir=/usr/local/mysql \
       --port=3306 \
       --socket=/tmp/mysql.sock \
-      --pid-file=/tmp/mysql.pid >/dev/null 2>&1 &
-    
+      --pid-file=/tmp/mysql.pid >"$MYSQL_LOG" 2>&1 &
+    MYSQL_PID=$!
     STARTED_MYSQL=true
 
     # Wait for MySQL to respond
     echo -n "Waiting for MySQL to accept connections"
+    MYSQL_READY=false
     for i in {1..30}; do
       if nc -z 127.0.0.1 3306 2>/dev/null; then
         echo " - connected!"
+        MYSQL_READY=true
         break
+      fi
+      if ! kill -0 "$MYSQL_PID" 2>/dev/null; then
+        echo " - failed!"
+        echo "ERROR: Local MySQL exited unexpectedly. Last log lines from $MYSQL_LOG:"
+        tail -n 20 "$MYSQL_LOG" || true
+        exit 1
       fi
       echo -n "."
       sleep 0.5
     done
+
+    if [ "$MYSQL_READY" != true ]; then
+      echo " - timed out!"
+      echo "ERROR: Local MySQL did not accept connections on port 3306. Check $MYSQL_LOG."
+      tail -n 20 "$MYSQL_LOG" || true
+      exit 1
+    fi
   else
     echo "ERROR: Neither Docker nor /usr/local/mysql/bin/mysqld was found."
     exit 1

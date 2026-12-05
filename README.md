@@ -1,112 +1,181 @@
 # Delamain
 
-A carpool app. Drivers publish a route; riders find seats along a portion of that route. Built with Java 17, Spring Boot 3, explicit JDBC DAOs, MySQL 8, and React Native + Expo + TypeScript.
+A full-stack carpooling application where drivers publish multi-stop routes and riders book seats along any matching portion of that route. Built with **Java 17**, **Spring Boot 3**, **explicit JDBC DAOs**, **MySQL 8**, and **React Native + Expo + TypeScript**.
 
-The specification is in [`docs/PROJECT.md`](docs/PROJECT.md), [`docs/BACKEND.md`](docs/BACKEND.md), and [`docs/MOBILE.md`](docs/MOBILE.md). Design and implementation choices are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+---
 
-## Run locally
+## Features
 
-Requirements: Java 17, Node 22.13+ (Node 24 LTS recommended), Docker Compose or a local MySQL 8 instance. Maven is optional on macOS/Linux: `backend/mvnw` bootstraps a pinned, checksum-verified Maven when it is missing.
+- **Multi-Stop Route Publishing** — Drivers set an origin, up to 3 intermediate stops, destination, departure time, available seats, full-route fare, vehicle details, and ride preferences (luggage capacity, no smoking, pets allowed, women-only rides).
+- **Polyline Segment Matching & Pro-Rated Fares** — Riders search any sub-segment; `GeoUtil` projects pickup/dropoff points onto the driver's route polyline (≤ 3 km offset, ≥ 500 m forward travel) and calculates a distance-pro-rated fare per seat.
+- **Disjoint Segment Seat Reuse** — Capacity is checked as peak occupancy over the requested half-open route segment, so different riders can reuse the same seat on non-overlapping legs.
+- **Concurrency-Safe Bookings** — Booking creation and acceptance lock the trip row (`SELECT … FOR UPDATE`) under `READ_COMMITTED` isolation to prevent last-seat race conditions.
+- **Trust, Safety & Impact** — Includes driver ID verification, emergency contacts with live **Emergency SOS** alerts, trip completion with **two-way ratings & reviews**, and **CO₂ saved** tracking.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Mobile & Web (Expo / React Native)"]
+    UI["5-Tab App\n(Find, Offer, Trips, Bookings, Profile)"]
+    Map["RouteMap\n(react-native-maps / OSM Web)"]
+  end
+
+  subgraph API["Backend (Spring Boot 3 · Java 17)"]
+    Ctrl["Controllers\n(REST + JWT Filter)"]
+    Svc["Services\n(GeoUtil, Booking Tx)"]
+    DAO["JDBC DAOs\n(PreparedStatement)"]
+  end
+
+  DB[("MySQL 8\ncarpool")]
+  OSM["Nominatim & OSM\n(Geocoding / Tiles)"]
+
+  UI <-->|"HTTPS / JSON + JWT"| Ctrl
+  Ctrl --> Svc --> DAO --> DB
+  UI -->|"Debounced Search"| OSM
+  Map -->|"Map Tiles"| OSM
+```
+
+### Booking & Route Flow
+
+```mermaid
+sequenceDiagram
+  participant D as Driver (Phone A)
+  participant API as Spring Boot API
+  participant R as Rider (Phone B)
+
+  D->>API: Publish multi-stop route (polyline + fare)
+  R->>API: Search sub-segment (pickup → dropoff)
+  API-->>R: Matching trips + pro-rated segment fare
+  R->>API: Request seat (status: PENDING)
+  D->>API: Accept request (row-locked capacity check)
+  API-->>R: Booking confirmed (status: ACCEPTED)
+  D->>API: Complete trip (Arrived)
+  D->>R: Two-way ratings & reviews
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+- **Java 17**
+- **Node.js 22.13+** (Node 24 LTS recommended)
+- **Docker** (recommended for MySQL 8) or a local MySQL 8 installation
+
+### 1. Start the Backend & Database
+
+**One-command start** (auto-starts MySQL via Docker or local `mysqld`, creates the `carpool` database, and starts Spring Boot on port `8080`):
+```sh
+./run.sh
+# or: make backend
+```
+
+<details>
+<summary>Manual startup (2 terminals)</summary>
 
 ```sh
-# Terminal 1: start MySQL 8 with a persistent local volume
+# Terminal 1: MySQL 8
 docker compose up -d --wait
 
-# Terminal 2: start the API on port 8080
+# Terminal 2: Spring Boot API (port 8080)
 cd backend
 ./mvnw spring-boot:run
+```
 
-# Terminal 3: start Expo
+</details>
+
+### 2. Start the Mobile / Web App
+
+```sh
 cd mobile
 npm ci
-npx expo start
+npm start        # Expo Go (QR code for iOS / Android)
+# or: npm run web  # Browser fallback (defaults to http://localhost:8080/api)
 ```
 
-For an existing MySQL installation, create an empty database named `carpool` and set `DB_URL`, `DB_USER`, and `DB_PASS` before starting the API. The schema initializes idempotently. The seed runs only when there are no users.
+### Running on Physical Devices (Expo Go)
+1. Copy `mobile/.env.example` to `mobile/.env`:
+   ```sh
+   cp mobile/.env.example mobile/.env
+   ```
+2. Set `EXPO_PUBLIC_API_URL` to your laptop's Wi-Fi LAN IP:
+   ```env
+   EXPO_PUBLIC_API_URL=http://<YOUR_LAN_IP>:8080/api
+   ```
+3. Ensure your phone(s) and laptop are on the same Wi-Fi network and port `8080` is reachable, then scan the QR code in Expo Go. Restart Expo after editing `.env`.
 
-For Expo Go on your phone, copy `mobile/.env.example` to `mobile/.env` and replace the example IP with your laptop's Wi-Fi LAN IP. Your phone and laptop must be on the same network, and port 8080 must be reachable. Scan the Expo QR code in Expo Go. Restart Expo after changing environment variables.
+---
 
-For the browser fallback:
+## Demo Accounts
 
-```sh
-cd mobile
-# Defaults to http://localhost:8080/api when no .env is present
-npm run web
-```
+When the database starts empty, three demo accounts are seeded (password: `password123`):
 
-Native uses `react-native-maps`. The web fallback renders OpenStreetMap tiles and the same route geometry without a map library. It supports zoom, route markers, and map taps. External map tiles, fonts, location search, and foreground geolocation require internet/permissions; the preset cities work without geocoding. If Android Expo Go reports that maps is unavailable, use the web fallback.
-
-## Demo accounts
-
-All three seeded accounts use the password `password123`.
-
-| Account | Email | Initial role |
+| Name | Email | Seeded Role |
 | --- | --- | --- |
-| Arjun Malhotra | `arjun@ridealong.test` | Driver: Patiala → Delhi |
-| Meera Sharma | `meera@ridealong.test` | Rider |
-| Kabir Singh | `kabir@ridealong.test` | Driver: Rajpura → Chandigarh; one accepted booking on Arjun's trip |
+| **Arjun Malhotra** | `arjun@ridealong.test` | Driver: Patiala → Delhi |
+| **Meera Sharma** | `meera@ridealong.test` | Rider (*"Try the demo account"* quick login) |
+| **Kabir Singh** | `kabir@ridealong.test` | Driver: Rajpura → Chandigarh; 1 accepted booking on Arjun's trip |
 
-Both trips depart **tomorrow relative to the first database startup**, at 08:30 and 10:15 in the backend's local timezone. Seed dates do not advance on subsequent restarts. For a demo on a later day, publish a new ride using the Offer tab. Demo accounts are development data only.
+> **Note:** Seeded trips depart tomorrow relative to the *first* database startup. For demos on later days, publish a fresh ride from the **Offer** tab.
 
-### Three-minute walkthrough
+---
 
-1. Use **Try the demo account** to sign in as Meera.
-2. Choose **Rajpura → Panipat** under suggested routes. Keep tomorrow and one seat, then select **Find my ride**.
-3. Open Arjun's Patiala → Delhi ride. The fare is approximately ₹417.35 per seat for this segment, rather than the ₹780 full-route fare.
-4. Select **Request a seat**. My bookings shows **Pending**.
-5. Sign out from Profile. Sign in as `arjun@ridealong.test`.
-6. Open My trips → **View 1 pending request**, then **Accept request**.
-7. Sign back in as Meera and open My bookings: the request is **Accepted**. Cancel it to release the seat.
-8. To demonstrate publishing, open Offer, choose an origin and destination, add up to three stops, and set a future departure, seats, and full-route fare. Select **Publish my ride**.
+## Project Structure
 
-## Verify
-
-```sh
-cd backend
-./mvnw test
-# 10 tests covering projection/matching and segment capacity
-
-cd ../mobile
-npm run lint
-npm run typecheck
-npm run build:web
-npx expo-doctor
-
-cd ..
-# API must be running against a LOCAL, disposable seeded DB.
-# Creates a test trip and booking history; cancels that trip at completion.
-python3 scripts/smoke.py
+```text
+Delamain/
+├── backend/                  # Spring Boot 3 + JDBC API (Java 17)
+│   ├── src/main/java/com/carpool/
+│   │   ├── controller/       # REST endpoints
+│   │   ├── service/          # Business logic & transactions
+│   │   ├── dao/              # Explicit JDBC DAOs
+│   │   ├── model/ & dto/     # Domain models & API payloads
+│   │   ├── security/         # HS256 JWT auth & filter
+│   │   └── util/             # GeoUtil (haversine & polyline projection)
+│   ├── pom.xml
+│   └── mvnw
+├── mobile/                   # React Native + Expo + TypeScript client
+│   ├── src/
+│   │   ├── screens/          # Find, Offer, Trips, Bookings, Profile, Auth
+│   │   ├── components/       # RouteMap, LocationPicker, SosModal, ReviewModal
+│   │   ├── navigation/       # 5-tab navigator + Find/Trips stacks
+│   │   ├── api/              # Typed HTTP client & endpoints
+│   │   └── auth/             # AuthContext (SecureStore / memory token)
+│   └── package.json
+├── scripts/
+│   ├── run-backend.sh        # Automated DB + Spring Boot launcher
+│   └── smoke.py              # End-to-end API & concurrency smoke test
+├── docs/                     # PROJECT.md, BACKEND.md, MOBILE.md, DECISIONS.md
+├── report/                   # Project report
+├── compose.yaml              # MySQL 8 Docker Compose definition
+├── Makefile                  # Convenience targets (backend, mobile, web, check, smoke)
+└── run.sh                    # Wrapper for scripts/run-backend.sh
 ```
 
-The smoke script checks auth, JSON errors, CORS, trip creation, direction-sensitive matching, fares, ownership, duplicate requests, concurrent last-seat acceptance, cancellation/release, and trip cancellation cascading. It uses only Python's standard library. A successful concurrency check returns exactly one 200 and one 409.
+---
 
-## Architecture and rules
+## Verification & Testing
 
-- Controllers call services; services call DAO interfaces. Only DAO implementations contain SQL. Queries bind input through `?` placeholders, and inserts visibly use `PreparedStatement` plus generated keys.
-- `GeoUtil` projects points onto an ordered polyline. A match requires both offsets ≤ 3 km and at least 500 m of forward travel along the route. Stored distances use haversine, projections use the specified local equirectangular approximation.
-- Search excludes your own trips and past departures and sorts by total pickup/dropoff offset, then departure time.
-- Only accepted bookings consume seats. Capacity is the peak occupancy over the requested half-open route segment, so disjoint segments can reuse the same seat.
-- Booking creation and acceptance lock the trip row using `SELECT … FOR UPDATE`. Booking transactions explicitly use `READ_COMMITTED`: MySQL's default repeatable-read snapshot can otherwise predate a waited-for trip lock. The real concurrent smoke test verifies this behavior.
-- The stored booking fare is **per seat**. The UI shows `fare × requested seats` as the total. No money is collected. Fare = full-route price × segment length / route length, rounded to two decimals.
-- Trip times are local ISO timestamps without a timezone, as specified. Keep API and database timezones aligned; this version assumes a single operating region.
-- JWT uses HS256, a fixed algorithm check, expiry, constant-time signature comparison, and a user-id subject. Passwords use BCrypt. Native tokens use SecureStore; browser tokens remain in memory and are cleared on refresh. A 401 clears the session.
-- The client uses five tabs with nested Find and Trips stacks. Requests refresh on screen focus; mobile lists also support pull-to-refresh. There are no background subscriptions.
-- Location search is debounced 500 ms, queued at ≤ 1 request/second, cached per session, cancellable, and limited to India. Native sends the specified Nominatim user-agent; the browser supplies its normal origin/referrer. City presets and map pins provide alternatives.
+```sh
+# Run backend unit tests (GeoUtil projection & segment capacity) + mobile lint/typecheck/web build
+make check
 
-## Configuration and deployment boundary
+# Or run individually:
+cd backend && ./mvnw test
+cd mobile && npm run lint && npm run typecheck && npm run build:web && npx expo-doctor
 
-The defaults intentionally support a **local course demo**. Before hosting for real users:
+# End-to-end API & last-seat concurrency smoke test (requires running backend + local seeded DB)
+make smoke
+```
 
-- Set a random `JWT_SECRET` of at least 32 bytes; keep it outside source control. The documented default is not a deployment secret.
-- Set real database credentials and `SEED_DATA=false` for a fresh deployment. Restrict `CORS_ORIGINS` to the actual app origins (comma separated).
-- Terminate HTTPS at your host/reverse proxy and point `EXPO_PUBLIC_API_URL` at that HTTPS API. Apply rate limiting at the host; do not expose the MySQL port publicly.
-- Add backups and a managed schema migration process before evolving an existing database. The current idempotent schema bootstrap creates tables but does not migrate them.
-- Confirm Nominatim and OSM tile usage requirements before expanding beyond the small course demo. This implementation uses their public services, with no billing account.
+---
 
-No payments, chat, notifications, reviews, identity checks, admin panel, tracking, or recurring trips are included. Native device execution still needs a physical Expo Go check; browser validation is not a native-device test. Check with the professor that React Native satisfies the JavaFX substitution.
+## Further Documentation
 
-The dependency audit reports 25 moderate advisories in Expo and lint tooling's dependency chains, and no high or critical advisories. The suggested automatic fix downgrades Expo across major versions; it is intentionally not applied. Recheck upstream fixes before deployment.
-
-## Verification performed during implementation
-
-Java 17 compilation, executable JAR packaging, and 10 JUnit tests passed. Lint passed with zero warnings. TypeScript checking and production web, iOS, and Android bundle exports passed. Expo Doctor passed all 20 checks. The API smoke script passed against an isolated MySQL 8.4 instance, including competing last-seat requests. Browser checks covered rider search → request → driver acceptance, plus the 390 px layout. No physical iOS/Android device has been tested.
+- [`docs/PROJECT.md`](docs/PROJECT.md) — Project specification & milestones
+- [`docs/BACKEND.md`](docs/BACKEND.md) — API endpoints, matching math & DB schema
+- [`docs/MOBILE.md`](docs/MOBILE.md) — Client architecture & geocoding policy
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architecture & implementation decisions
